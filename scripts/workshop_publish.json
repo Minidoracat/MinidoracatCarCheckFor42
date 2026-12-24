@@ -1,0 +1,21 @@
+{
+    "app_id": 108600,
+    "published_file_id": null,
+    "owner_steamid64": "76561198033176898",
+    "workshop_root": "MOD/MinidoracatCarCheckFor42",
+    "mod_info": "MOD/MinidoracatCarCheckFor42/Contents/mods/MinidoracatCarCheckFor42/42/mod.info",
+    "preview_gif": "MOD/MinidoracatCarCheckFor42/workshop/preview.gif",
+    "changelog": "STEAM_CHANGELOG.md",
+    "titles": {
+        "english": "[B42] Car Door & Light Check by Minidoracat",
+        "tchinese": "[B42] 車門車燈提醒 Car Door & Light Check by Minidoracat",
+        "schinese": "[B42] 车门车灯提醒 Car Door & Light Check by Minidoracat",
+        "japanese": "[B42] 車のドアとライト確認 Car Door & Light Check by Minidoracat"
+    },
+    "descriptions": {
+        "english": "STEAM_DESCRIPTION_EN.md",
+        "tchinese": "STEAM_DESCRIPTION.md",
+        "schinese": "STEAM_DESCRIPTION_CN.md",
+        "japanese": "STEAM_DESCRIPTION_JP.md"
+    }
+}
