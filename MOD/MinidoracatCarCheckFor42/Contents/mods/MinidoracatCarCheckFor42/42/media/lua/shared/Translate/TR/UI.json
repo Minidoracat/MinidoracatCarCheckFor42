@@ -21,9 +21,9 @@
   "UI_MinidoracatCarCheck_broken": "%1: kırık veya yok",
   "UI_MinidoracatCarCheck_own": "Hemen yanınızda! %1. Zombiler sizi ısırabilir!",
   "UI_MinidoracatCarCheck_lamp": "Farlar hala yanıyor",
-  "UI_MinidoracatCarCheck_hide": "Tüm kapı ve far simgelerini gizle",
-  "UI_MinidoracatCarCheck_hide_until": "Araçtan bir sonraki inişte geri gelir",
-  "UI_MinidoracatCarCheck_show": "Kapı ve far simgelerini göster",
+  "UI_MinidoracatCarCheck_hide": "Tüm kapı ve far\nsimgelerini gizle",
+  "UI_MinidoracatCarCheck_hide_until": "Araçtan bir sonraki\ninişte geri gelir",
+  "UI_MinidoracatCarCheck_show": "Kapı ve far\nsimgelerini göster",
   "UI_MinidoracatCarCheck_hidden": "Kapı ve far simgeleri gizlendi",
   "UI_MinidoracatCarCheck_shown": "Kapı ve far simgeleri gösteriliyor"
 }

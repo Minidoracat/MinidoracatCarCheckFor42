@@ -21,9 +21,9 @@
   "UI_MinidoracatCarCheck_broken": "%1: нет стекла",
   "UI_MinidoracatCarCheck_own": "Рядом с вами! %1. Зомби могут вас укусить!",
   "UI_MinidoracatCarCheck_lamp": "Фары ещё горят",
-  "UI_MinidoracatCarCheck_hide": "Скрыть все значки дверей и фар",
-  "UI_MinidoracatCarCheck_hide_until": "Вернутся, когда снова выйдете из машины",
-  "UI_MinidoracatCarCheck_show": "Показать значки дверей и фар",
+  "UI_MinidoracatCarCheck_hide": "Скрыть все значки\nдверей и фар",
+  "UI_MinidoracatCarCheck_hide_until": "до следующего выхода\nиз машины",
+  "UI_MinidoracatCarCheck_show": "Показать значки\nдверей и фар",
   "UI_MinidoracatCarCheck_hidden": "Значки дверей и фар скрыты",
   "UI_MinidoracatCarCheck_shown": "Значки дверей и фар показаны"
 }

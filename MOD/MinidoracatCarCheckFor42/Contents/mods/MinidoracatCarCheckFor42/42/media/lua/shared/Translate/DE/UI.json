@@ -21,9 +21,9 @@
   "UI_MinidoracatCarCheck_broken": "%1: ohne Scheibe",
   "UI_MinidoracatCarCheck_own": "Direkt neben dir! %1. Zombies können dich beißen!",
   "UI_MinidoracatCarCheck_lamp": "Das Licht ist noch an",
-  "UI_MinidoracatCarCheck_hide": "Alle Tür- und Lichtsymbole ausblenden",
-  "UI_MinidoracatCarCheck_hide_until": "Kommen beim nächsten Aussteigen zurück",
-  "UI_MinidoracatCarCheck_show": "Tür- und Lichtsymbole anzeigen",
+  "UI_MinidoracatCarCheck_hide": "Alle Tür- und Lichtsymbole\nausblenden",
+  "UI_MinidoracatCarCheck_hide_until": "bis zum nächsten Aussteigen",
+  "UI_MinidoracatCarCheck_show": "Tür- und Lichtsymbole\nanzeigen",
   "UI_MinidoracatCarCheck_hidden": "Tür- und Lichtsymbole ausgeblendet",
   "UI_MinidoracatCarCheck_shown": "Tür- und Lichtsymbole eingeblendet"
 }

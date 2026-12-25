@@ -21,9 +21,9 @@
   "UI_MinidoracatCarCheck_broken": "%1のガラスがない",
   "UI_MinidoracatCarCheck_own": "すぐ横の%1。ゾンビに噛まれます！",
   "UI_MinidoracatCarCheck_lamp": "ライトが点いたまま",
-  "UI_MinidoracatCarCheck_hide": "ドアとライトのアイコンをすべて隠す",
+  "UI_MinidoracatCarCheck_hide": "ドアとライトの\nアイコンをすべて隠す",
   "UI_MinidoracatCarCheck_hide_until": "次に車を降りると再表示",
-  "UI_MinidoracatCarCheck_show": "ドアとライトのアイコンを表示",
+  "UI_MinidoracatCarCheck_show": "ドアとライトの\nアイコンを表示",
   "UI_MinidoracatCarCheck_hidden": "ドアとライトのアイコンを隠しました",
   "UI_MinidoracatCarCheck_shown": "ドアとライトのアイコンを表示しました"
 }

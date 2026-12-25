@@ -21,9 +21,9 @@
   "UI_MinidoracatCarCheck_broken": "%1 : sans vitre",
   "UI_MinidoracatCarCheck_own": "Juste à côté de vous ! %1. Les zombies peuvent vous mordre !",
   "UI_MinidoracatCarCheck_lamp": "Les phares sont encore allumés",
-  "UI_MinidoracatCarCheck_hide": "Masquer toutes les icônes de portes et de phares",
-  "UI_MinidoracatCarCheck_hide_until": "Elles reviendront à la prochaine sortie",
-  "UI_MinidoracatCarCheck_show": "Afficher les icônes de portes et de phares",
+  "UI_MinidoracatCarCheck_hide": "Masquer toutes les icônes\nde portes et de phares",
+  "UI_MinidoracatCarCheck_hide_until": "jusqu'à votre prochaine\nsortie de véhicule",
+  "UI_MinidoracatCarCheck_show": "Afficher les icônes\nde portes et de phares",
   "UI_MinidoracatCarCheck_hidden": "Icônes de portes et de phares masquées",
   "UI_MinidoracatCarCheck_shown": "Icônes de portes et de phares affichées"
 }

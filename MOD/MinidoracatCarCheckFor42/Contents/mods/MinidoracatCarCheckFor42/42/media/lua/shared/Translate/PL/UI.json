@@ -21,9 +21,9 @@
   "UI_MinidoracatCarCheck_broken": "%1: wybita lub brak",
   "UI_MinidoracatCarCheck_own": "Tuż obok ciebie! %1. Zombie mogą cię ugryźć!",
   "UI_MinidoracatCarCheck_lamp": "Światła nadal się świecą",
-  "UI_MinidoracatCarCheck_hide": "Ukryj wszystkie ikony drzwi i świateł",
-  "UI_MinidoracatCarCheck_hide_until": "Wrócą przy następnym wyjściu z pojazdu",
-  "UI_MinidoracatCarCheck_show": "Pokaż ikony drzwi i świateł",
+  "UI_MinidoracatCarCheck_hide": "Ukryj wszystkie ikony\ndrzwi i świateł",
+  "UI_MinidoracatCarCheck_hide_until": "do następnego wyjścia\nz pojazdu",
+  "UI_MinidoracatCarCheck_show": "Pokaż ikony\ndrzwi i świateł",
   "UI_MinidoracatCarCheck_hidden": "Ikony drzwi i świateł ukryte",
   "UI_MinidoracatCarCheck_shown": "Ikony drzwi i świateł widoczne"
 }

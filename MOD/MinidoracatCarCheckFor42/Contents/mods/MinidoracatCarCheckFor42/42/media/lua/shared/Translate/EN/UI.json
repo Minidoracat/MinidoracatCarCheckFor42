@@ -22,7 +22,7 @@
   "UI_MinidoracatCarCheck_own": "Right next to you: %1. Zombies can bite you!",
   "UI_MinidoracatCarCheck_lamp": "Car lights are still on",
   "UI_MinidoracatCarCheck_hide": "Hide all door and light icons",
-  "UI_MinidoracatCarCheck_hide_until": "They come back when you next get out",
+  "UI_MinidoracatCarCheck_hide_until": "until you next get out of a car",
   "UI_MinidoracatCarCheck_show": "Show door and light icons",
   "UI_MinidoracatCarCheck_hidden": "Door and light icons hidden",
   "UI_MinidoracatCarCheck_shown": "Door and light icons shown"

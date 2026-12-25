@@ -21,9 +21,9 @@
   "UI_MinidoracatCarCheck_broken": "%1: sem vidro",
   "UI_MinidoracatCarCheck_own": "Bem ao seu lado! %1. Os zumbis podem morder você!",
   "UI_MinidoracatCarCheck_lamp": "As luzes continuam acesas",
-  "UI_MinidoracatCarCheck_hide": "Ocultar todos os ícones de portas e luzes",
-  "UI_MinidoracatCarCheck_hide_until": "Voltam na próxima vez que você sair",
-  "UI_MinidoracatCarCheck_show": "Mostrar ícones de portas e luzes",
+  "UI_MinidoracatCarCheck_hide": "Ocultar todos os ícones\nde portas e luzes",
+  "UI_MinidoracatCarCheck_hide_until": "até a próxima vez\nque você sair de um veículo",
+  "UI_MinidoracatCarCheck_show": "Mostrar ícones\nde portas e luzes",
   "UI_MinidoracatCarCheck_hidden": "Ícones de portas e luzes ocultos",
   "UI_MinidoracatCarCheck_shown": "Ícones de portas e luzes visíveis"
 }
