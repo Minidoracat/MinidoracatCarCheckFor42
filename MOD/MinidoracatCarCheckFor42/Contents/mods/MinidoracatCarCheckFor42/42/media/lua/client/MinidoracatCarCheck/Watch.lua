@@ -1,0 +1,170 @@
+-- 每位本機玩家的狀態：坐在哪台車、有沒有把圖示藏起來、現在要畫哪些
+require "MinidoracatCarCheck/Faults"
+require "MinidoracatCarCheck/Icons"
+local M = MinidoracatCarCheck
+
+-- 都是毫秒
+local EVERY = 150 -- 多久看一次附近的車
+local SETTLE = 2000 -- 自己坐的車停穩多久，圖示才回來
+local KEEP = 2000 -- 離開多久以上，再回來才算重新走近
+local WAIT = 3000 -- 看著它打開的門，開多久才算忘了關：正常上下車也會開一兩秒
+local GLOW, PATIENCE = 1500, 5000 -- 下車後車燈要連續亮多久才說、最多等多久
+local STILL = 0.8 -- 時速低於這個算停著，和 BaseVehicle.isStopped 相同
+
+local SWITCH = { open = "doors", missing = "doors", rear = "doors", down = "windows", broken = "windows", lamp = "lights" }
+local BRIEF = { open = true, rear = true, lamp = true } -- 正常使用也會短暫出現的，要等 WAIT（有些 MOD 車上鎖會閃頭燈）
+
+M.clock = 0 -- 遊戲沒有暫停的時間
+M.players = {}
+
+local function state(n, p)
+    local st = M.players[n]
+    if not st or st.p ~= p then -- 第一次，或死了換新角色
+        st = { p = p, rode = {}, cars = {}, hidden = false, movedAt = -SETTLE }
+        M.players[n] = st
+    end
+    return st
+end
+
+local function touch(st, v)
+    local car = st.cars[v] or { faults = {} }
+    st.cars[v] = car
+    car.last = M.clock
+    return car
+end
+
+local function ride(st)
+    local v = st.p:getVehicle()
+    if v == st.riding then return end
+    touch(st, v or st.riding).known = true -- 上下車時門本來就會開一下，不能一打開就畫
+    if v then
+        st.rode[v:getKeyId()] = true
+        st.left = nil
+    else
+        st.left = { car = st.riding, at = M.clock }
+        if M.option("reopen") then st.hidden = false end
+    end
+    st.riding = v
+end
+
+-- 剛下車、車燈一直亮著：頭上飄一行字，一次下車說一次
+local function remind(st)
+    local left = st.left
+    if not left then return end
+    if M.clock - left.at > PATIENCE or left.car:getDriver() or not M.option("lights") then
+        st.left = nil
+    elseif not M.lamp(left.car) then
+        left.since = nil
+    else
+        left.since = left.since or M.clock
+        if M.clock - left.since >= GLOW then
+            st.left = nil
+            HaloTextHelper.addBadText(st.p, M.text("lamp"))
+            if M.option("sound") then getSoundManager():playUISound("MicrowaveTimerExpired") end
+        end
+    end
+end
+
+local function isKey(item, id) return item:getKeyId() == id end
+local function mine(st, v) -- 這次上線坐過，或身上（含背包、鑰匙圈）有鑰匙
+    local id = v:getKeyId()
+    return st.rode[id] or st.p:getInventory():containsEvalArgRecurse(isKey, id)
+end
+
+local function couldSee(n, x, y, z)
+    local sq = getCell():getGridSquare(x, y, z)
+    return sq and sq:isCouldSee(n)
+end
+
+local function inspect(n, st, v, marks, range)
+    local now, car, z = M.clock, touch(st, v), v:getZ()
+    local px, py, seen = st.p:getX(), st.p:getY(), couldSee(n, v:getX(), v:getY(), z)
+    local list = M.faults(v)
+    local lamp = v ~= st.riding and not v:getDriver() and M.lamp(v) -- 坐在車上看儀表板就知道，不用畫
+    if lamp then list[#list + 1] = { part = lamp, kind = "lamp" } end
+    local old, last = car.faults, nil
+    car.faults = {} -- 關好的就此忘掉，再打開從頭算
+    for _, f in ipairs(list) do
+        local id = f.part:getId() .. f.kind
+        local e = old[id] or { after = car.known and BRIEF[f.kind] and now + WAIT or now }
+        car.faults[id] = e
+        local m = M.option(SWITCH[f.kind]) and M.place(v, f)
+        if m and (seen or couldSee(n, m.x, m.y, z)) then
+            local dx, dy = m.x - px, m.y - py
+            if dx * dx + dy * dy < range * range and (not lamp or f.part ~= lamp or mine(st, v)) then
+                if not e.near or now - e.near > KEEP then e.from = math.max(now, e.after) end
+                e.near, m.from = now, e.from
+                if last and last.part == m.part then m.below = last end
+                last = m
+                marks[#marks + 1] = m
+            end
+        end
+    end
+    car.known = true
+end
+
+local function scan(n, st)
+    local marks, range = {}, M.option("range")
+    local px, py, pz = st.p:getX(), st.p:getY(), math.floor(st.p:getZ())
+    local it = getCell():getVehicles():iterator() -- 是集合，沒有 get(i)
+    while it:hasNext() do
+        local v = it:next()
+        local script = v:getScript()
+        if script and math.floor(v:getZ()) == pz and v:getCurrentAbsoluteSpeedKmHour() < STILL then
+            local dx, dy = v:getX() - px, v:getY() - py
+            local r = range + 1 + script:getExtents():z() / 2 -- 距離從門量，先把半個車長加回來
+            if dx * dx + dy * dy <= r * r then inspect(n, st, v, marks, range) end
+        end
+    end
+    return marks
+end
+
+local function watch(n, p, look)
+    local st, layer = state(n, p), M.layer(n)
+    if p:isDead() then
+        layer.marks = {}
+        return
+    end
+    ride(st)
+    if not look then return end
+    remind(st)
+    local now = M.clock
+    if st.riding then
+        touch(st, st.riding)
+        if st.riding:getCurrentAbsoluteSpeedKmHour() >= STILL then st.movedAt = now end
+    end
+    local show = not st.hidden and not p:isAsleep() and now - st.movedAt >= SETTLE
+    layer.marks = show and scan(n, st) or {}
+    for v, car in pairs(st.cars) do
+        if now - car.last > KEEP then st.cars[v] = nil end
+    end
+end
+
+local ticked, due = getTimestampMs(), 0
+Events.OnTick.Add(function()
+    local now = getTimestampMs()
+    M.clock = M.clock + math.max(0, math.min(250, now - ticked)) -- 暫停時沒有 OnTick，那段不算；電腦時間往回調也不會卡住
+    ticked = now
+    local look = M.clock >= due
+    if look then due = M.clock + EVERY end
+    for n = 0, getNumActivePlayers() - 1 do
+        local p = getSpecificPlayer(n)
+        if p then watch(n, p, look) end
+    end
+end)
+
+function M.showing(n) -- 現在畫面上有沒有圖示
+    for _, m in ipairs(M.layer(n).marks) do
+        if m.from <= M.clock then return true end
+    end
+    return false
+end
+
+-- 隱藏或重新顯示全部圖示。只影響圖示，下車飄字與睡前提醒照常
+function M.toggle(p)
+    local n = p:getPlayerNum()
+    local st = state(n, p)
+    st.hidden = not st.hidden
+    st.cars, M.layer(n).marks = {}, {} -- 再打開時從頭清楚一次
+    HaloTextHelper.addText(p, M.text(st.hidden and "hidden" or "shown"))
+end
