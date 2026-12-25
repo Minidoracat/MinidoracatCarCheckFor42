@@ -27,6 +27,7 @@ The window that asks if you want to sleep also lists what is still open. The doo
 [b]Do the icons get in the way while driving?[/b] No. They are all put away while the car moves and come back 2 seconds after it stops.
 [b]I just got out and the door is open. Why is there no icon yet?[/b] Doors open for a moment whenever you get in or out, so one has to stay open for 3 seconds to count as forgotten.
 [b]My friend left the lights on. Why was I not told?[/b] The light reminder is only for cars you have sat in or have the key to. Doors and windows are shown on every parked car.
+[b]Does it work with vehicle mods?[/b] Yes, it goes by each vehicle's own doors and windows. Mods that animate the doors are fine alongside it too.
 [b]Does it close doors for me?[/b] No, it only reminds you. You close the doors and switch off the lights yourself.
 
 [h2]➕ Also included[/h2]

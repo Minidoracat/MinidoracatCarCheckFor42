@@ -108,6 +108,12 @@ ESC → OPTIONS → MODS → "Car Door & Light Check". Changes take effect when 
 [*] Check whether icons are hidden: face a car, press V next to it; if you see "Show door and light icons", they are.
 [*] Check that this kind is turned on in the settings.
 [/list]
+[h3]Does it work with vehicle mods?[/h3]
+[list]
+[*] Yes, it goes by each vehicle's own doors and windows. Tried in game with 11 modded vehicles, including a pickup, a sports car, an army truck, a semi with its trailer, a motorhome and tanks.
+[*] When the hatch is on the roof, as on tanks, the icon floats beside the vehicle.
+[*] Mods that animate the doors are fine alongside it.
+[/list]
 [h3]Do I have to roll up every window?[/h3]
 [list]
 [*] While you sit in the car, zombies can bite you through the window next to you if it is down or has no glass.
