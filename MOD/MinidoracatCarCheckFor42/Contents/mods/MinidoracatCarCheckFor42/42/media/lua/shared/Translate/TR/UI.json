@@ -14,7 +14,7 @@
   "UI_MinidoracatCarCheck_reopen": "Gizlenen simgeler araçtan bir sonraki inişte geri gelsin",
   "UI_MinidoracatCarCheck_reopen_tooltip": "Kapalıysa simgeleri Araç İşlem Menüsü'nden (varsayılan V)\nveya aşağıdaki tuşla kendiniz geri getirirsiniz.",
   "UI_MinidoracatCarCheck_key": "Kapı ve far simgelerini gizle / göster",
-  "UI_MinidoracatCarCheck_key_tooltip": "Varsayılan olarak tuş atanmamıştır.\nAraç İşlem Menüsü'nde (varsayılan V) de aynı seçenek vardır.",
+  "UI_MinidoracatCarCheck_key_tooltip": "Varsayılan olarak tuş atanmamıştır. Yalnızca tek tuş; Ctrl, Shift veya Alt ile birlikte kullanılamaz.\nAraç İşlem Menüsü'nde (varsayılan V) de aynı seçenek vardır.",
   "UI_MinidoracatCarCheck_open": "%1: açık",
   "UI_MinidoracatCarCheck_missing": "%1: yok",
   "UI_MinidoracatCarCheck_down": "%1: açık",

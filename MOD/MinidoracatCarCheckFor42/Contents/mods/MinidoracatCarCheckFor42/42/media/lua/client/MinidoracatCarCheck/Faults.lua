@@ -2,33 +2,46 @@
 require "MinidoracatCarCheck/Options"
 local M = MinidoracatCarCheck
 
--- 座位旁以外的門（後車廂、貨廂、側門）。MOD 車各取各的名字，所以收名字有 Door 或 Hatch 的；
--- 引擎蓋不算，有 Armor 的也不算（有些車拿「門」來做可拆的裝甲片）。每種車只找一次
-local cargo = {}
-local function cargoDoors(v)
-    local name = v:getScriptName()
-    if cargo[name] then return cargo[name] end
-    local out, skip = {}, { EngineDoor = true }
-    for seat = 0, v:getMaxPassengers() - 1 do
+-- 座位旁的門和它的窗以外還要看的零件，每種車只找一次
+-- cargo 後車廂、貨廂、側門。MOD 車各取各的名字，所以收名字有 Door 或 Hatch 的；引擎蓋不算，
+--       有 Armor 的也不算（有些車拿「門」來做可拆的裝甲片）
+-- glass 沒有裝在座位門上的側窗（原版 SmallCar、OffRoad 的後側窗）。擋風玻璃不算；撞爛的廢車沒有座位，窗全是破的，也不算
+local others = {}
+local function otherParts(v)
+    local name, seats = v:getScriptName(), v:getMaxPassengers()
+    if others[name] then return others[name] end
+    local out, done = { cargo = {}, glass = {} }, { EngineDoor = true }
+    for seat = 0, seats - 1 do
         local part = v:getPassengerDoor(seat)
-        if part then skip[part:getId()] = true end
+        if part then done[part:getId()] = true end
     end
     for i = 0, v:getPartCount() - 1 do
         local part = v:getPartByIndex(i)
-        local id = part:getId()
-        if part:getDoor() and not skip[id] and (id:find("Door") or id:find("Hatch")) and not id:find("Armor") then
-            out[#out + 1] = id
+        local id, parent = part:getId(), part:getParent()
+        if part:getDoor() and not done[id] and (id:find("Door") or id:find("Hatch")) and not id:find("Armor") then
+            table.insert(out.cargo, id)
+        elseif part:getWindow() and seats > 0 and not id:find("Windshield") and not (parent and done[parent:getId()]) then
+            table.insert(out.glass, id)
         end
     end
-    cargo[name] = out
+    others[name] = out
     return out
 end
 
--- 沒關好的地方 { { part = 哪扇門, kind = 哪一種 }, ... }。門和窗分開列：門開著時，它的窗也可能是破的
+-- 沒關好的地方 { { part = 哪個零件, kind = 哪一種 }, ... }。門和窗分開列：門開著時，它的窗也可能是破的。
+-- 門上的窗回的是門，沒有門的側窗回窗自己
 -- open 門開著、missing 整扇不見、down 窗沒搖上、broken 窗沒有玻璃、rear 後車廂或貨廂的門開著
 function M.faults(v)
     local out, seen = {}, {}
     local function add(part, kind) out[#out + 1] = { part = part, kind = kind } end
+    local function addGlass(glass, on)
+        local w = glass and glass:getWindow()
+        if w and not w:isHittable() then -- 擋不住殭屍（AttackVehicleState.java:203-239 用同一個判斷）
+            -- 搖下後才拆掉的窗，引擎仍記成開著
+            local there = not w:isDestroyed() and not glass:isInventoryItemUninstalled()
+            add(on, there and "down" or "broken")
+        end
+    end
     for seat = 0, v:getMaxPassengers() - 1 do
         local part = v:getPassengerDoor(seat)
         local id = part and part:getId()
@@ -38,19 +51,18 @@ function M.faults(v)
                 add(part, "missing")
             else
                 if part:getDoor():isOpen() then add(part, "open") end
-                local glass = part:getChildWindow()
-                local w = glass and glass:getWindow()
-                if w and not w:isHittable() then -- 擋不住殭屍（AttackVehicleState.java:203-239 用同一個判斷）
-                    -- 搖下後才拆掉的窗，引擎仍記成開著
-                    local there = not w:isDestroyed() and not glass:isInventoryItemUninstalled()
-                    add(part, there and "down" or "broken")
-                end
+                addGlass(part:getChildWindow(), part)
             end
         end
     end
-    for _, id in ipairs(cargoDoors(v)) do -- 碰不到座位，只是沒關
+    local other = otherParts(v)
+    for _, id in ipairs(other.glass) do
         local part = v:getPartById(id)
-        if part:getInventoryItem() and part:getDoor():isOpen() then add(part, "rear") end
+        addGlass(part, part)
+    end
+    for _, id in ipairs(other.cargo) do -- 碰不到座位，只是沒關
+        local part = v:getPartById(id)
+        if part:getDoor():isOpen() and not part:isInventoryItemUninstalled() then add(part, "rear") end
     end
     return out
 end

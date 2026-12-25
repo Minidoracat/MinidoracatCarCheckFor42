@@ -14,7 +14,7 @@
   "UI_MinidoracatCarCheck_reopen": "Les icônes masquées reviennent à la prochaine sortie d'un véhicule",
   "UI_MinidoracatCarCheck_reopen_tooltip": "Si désactivé, réaffichez-les vous-même avec le menu radial du véhicule (V par défaut)\nou la touche ci-dessous.",
   "UI_MinidoracatCarCheck_key": "Masquer / afficher les icônes de portes et de phares",
-  "UI_MinidoracatCarCheck_key_tooltip": "Aucune touche n'est définie par défaut.\nLe menu radial du véhicule (V par défaut) propose la même option.",
+  "UI_MinidoracatCarCheck_key_tooltip": "Aucune touche n'est définie par défaut. Une seule touche, sans combinaison avec Ctrl, Maj ou Alt.\nLe menu radial du véhicule (V par défaut) propose la même option.",
   "UI_MinidoracatCarCheck_open": "%1 : ouverte",
   "UI_MinidoracatCarCheck_missing": "%1 : manquante",
   "UI_MinidoracatCarCheck_down": "%1 : baissée",

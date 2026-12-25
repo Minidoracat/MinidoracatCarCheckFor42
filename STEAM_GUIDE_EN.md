@@ -32,13 +32,13 @@ https://steamcommunity.com/sharedfiles/filedetails/?id=XXXX
 [list]
 [*] [b]The tip[/b]: points at the door or window that is open.
 [*] [b]An icon on the roof[/b]: that door is on the side hidden behind the car; the tip points that way.
-[*] [b]Two icons joined together[/b]: the door is open, and its window is also down or without glass.
+[*] [b]Two icons joined together[/b]: two things are open in the same spot, for example a door that is open and its smashed window.
 [/list]
 [h3]When icons show[/h3]
 [list]
 [*] [b]Distance[/b]: within 6 tiles of that door, fading out over the last tile. You can change the distance in the settings.
 [*] [b]Fading[/b]: icons fade after 5 seconds but stay on screen. Walk away for 2 seconds or more and they are clear again when you come back.
-[*] [b]Getting in and out[/b]: on the car you just used, a door has to stay open for 3 seconds to count as forgotten.
+[*] [b]Doors that were just opened[/b]: by you getting in or out, or by a teammate, have to stay open for 3 seconds to count as forgotten. Doors that were already open when you walk up show at once.
 [*] [b]Driving[/b]: all icons are put away while your car moves and come back 2 seconds after it stops.
 [*] [b]Never shown[/b]: through walls, on other floors, on cars that are moving, or while you sleep.
 [/list]
@@ -46,9 +46,9 @@ https://steamcommunity.com/sharedfiles/filedetails/?id=XXXX
 {{img:lamp-en.jpg}}
 [i]Out of the car with the engine off and the lights on: a line over your head and an icon on the front of the car.[/i]
 [list]
-[*] [b]Said once each time you get out[/b]: the icon on the car stays until the lights are off.
+[*] [b]Said once each time you get out[/b]: the line appears once; the blue icon on the car shows whenever you are within 6 tiles, until the lights are off.
 [*] [b]Which cars[/b]: cars you have sat in since you joined the game, or cars whose key is on you, in your bag or on your key ring.
-[*] [b]Not reported[/b]: while the engine runs, while a car alarm flashes the lights, or while someone is still in the driver's seat.
+[*] [b]Not reported[/b]: while the engine runs, while a car alarm flashes the lights, or while someone is still in the driver's seat. The blue icon is put away too.
 [*] [b]Sound[/b]: you can add one in the settings. It is off by default.
 [*] [b]Turning them off[/b]: get in the driver's seat, press V and pick "Turn Headlights off".
 [/list]
@@ -65,8 +65,9 @@ https://steamcommunity.com/sharedfiles/filedetails/?id=XXXX
 [list]
 [*] [b]V menu[/b]: press V in or next to a car and pick "Hide all door and light icons". The entry is there when icons are on screen; while they are hidden it says "Show door and light icons" instead.
 [*] [b]Coming back[/b]: icons return when you next get out of a car. To stop that, turn off "Hidden icons come back when you next get out of a car" in the settings.
-[*] [b]Hotkey[/b]: set your own key in the settings; it also works away from cars. No key is set by default.
-[*] [b]V away from cars[/b]: this is the game's own "hide the whole interface". The icons go with it; press V again to bring everything back.
+[*] [b]Hotkey[/b]: set your own key in the settings; it also works away from cars. No key is set by default. Single keys only, no combinations with Ctrl, Shift or Alt.
+[*] [b]Away from cars[/b]: the V menu does not open there; use the hotkey above.
+[*] [b]Hiding the whole interface[/b]: the icons go with it when you use the game's own "Toggle UI" (no key by default); press it again to bring everything back.
 [*] [b]Icons only[/b]: the line about the lights and the reminder before sleeping still work.
 [/list]
 === ⚙️ Settings
@@ -75,7 +76,7 @@ ESC → OPTIONS → MODS → "Car Door & Light Check". Changes take effect when 
 [table]
 [tr][th]Option[/th][th]Default[/th][th]Notes[/th][/tr]
 [tr][td]Doors left open: show icons[/td][td]On[/td][td]Doors next to seats, the trunk and cargo doors[/td][/tr]
-[tr][td]Windows down or without glass: show icons[/td][td]On[/td][td]Windows next to seats[/td][/tr]
+[tr][td]Windows down or without glass: show icons[/td][td]On[/td][td]Windows in doors, and rear side windows on cars that have no rear doors[/td][/tr]
 [tr][td]Lights left on: remind me[/td][td]On[/td][td]The line when you get out and the icon on the car[/td][/tr]
 [tr][td]Lights left on: play a sound too[/td][td]Off[/td][td]Plays together with the line[/td][/tr]
 [tr][td]Before sleeping in a car: list what is still open[/td][td]On[/td][td]The window that asks if you want to sleep[/td][/tr]
@@ -88,12 +89,12 @@ ESC → OPTIONS → MODS → "Car Door & Light Check". Changes take effect when 
 [*] [b]It only reminds you[/b]: you close doors and windows and switch off lights yourself.
 [*] [b]Lights after rejoining[/b]: the mod forgets which cars you have sat in. Sit in the car again or carry its key; the same goes for hotwired cars and cars with the key left inside.
 [*] [b]A teammate using a door right as you walk up[/b]: its icon may flash for a moment.
-[*] [b]The hood[/b]: is not checked.
+[*] [b]The hood, windshield and rear window[/b]: are not checked. Windows of wrecked or burnt-out cars are not marked either.
 [/list]
 === ❓ FAQ
 [h3]The icons are in my way. What can I do?[/h3]
 [list]
-[*] Press V and hide them for now; they come back when you next get out of a car.
+[*] Press V in or next to a car and hide them for now; they come back when you next get out of a car.
 [*] For fewer icons in general, lower the distance in the settings or turn off just one kind.
 [/list]
 [h3]My friend left the lights on. Why was I not told?[/h3]
@@ -103,7 +104,7 @@ ESC → OPTIONS → MODS → "Car Door & Light Check". Changes take effect when 
 [/list]
 [h3]A door is open but there is no icon. Why?[/h3]
 [list]
-[*] On the car you just got in or out of, it has to stay open for 3 seconds.
+[*] A door that was just opened has to stay open for 3 seconds, because doors also open for a moment whenever someone gets in or out.
 [*] Check whether icons are hidden: press V next to a car; if you see "Show door and light icons", they are.
 [*] Check that this kind is turned on in the settings.
 [/list]

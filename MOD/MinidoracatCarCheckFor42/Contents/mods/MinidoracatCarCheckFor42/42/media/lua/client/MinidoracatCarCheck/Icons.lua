@@ -56,7 +56,13 @@ function M.place(v, f)
     nx, ny = nx - mx, ny - my -- 朝車外的單位向量
     local m = { kind = f.kind, part = f.part:getId(), x = mx, y = my, tx = mx, ty = my, dx = 0, dy = 1 }
     local up, top = 0.45, 0.95 -- 門把、車頂在車高的幾成
-    if m.part == "TrunkDoor" then top = 0.65 elseif f.kind == "lamp" then up, top = 0.3, 0.55 end -- 後車廂蓋與引擎蓋比車頂低
+    if m.part == "TrunkDoor" then
+        top = 0.65 -- 後車廂蓋與引擎蓋比車頂低
+    elseif f.kind == "lamp" then
+        up, top = 0.3, 0.55
+    elseif f.part:getWindow() then
+        up = 0.7 -- 沒有門的側窗：原版把它的位置寫在後輪旁，要指高一點才指到玻璃
+    end
     if nx + ny < 0 then -- 背對鏡頭、被車身擋住：牌子放在自己的車頂，尖角朝那一側伸出去，才不會看成隔壁車的
         local sx, sy = nx - ny, (nx + ny) / 2
         local len = math.sqrt(sx * sx + sy * sy)
@@ -73,20 +79,22 @@ local function wedge(cx, cy, dx, dy, from, to, w, c, a)
     getRenderer():renderPoly(px - dy * w, py + dx * w, px + dy * w, py - dx * w, tx, ty, tx, ty, c[1], c[2], c[3], a)
 end
 
-local function draw(layer, m, a)
+local function draw(layer, m, a, half, left, top)
     local n, style, dx, dy = layer.playerNum, STYLE[m.kind], m.dx, m.dy
-    -- 牌子寬度的一半：跟著字級放大；鏡頭拉遠時跟著縮，相鄰兩扇門才不會疊在一起
-    local half = math.max(14, getTextManager():getFontHeight(UIFont.Small) * 0.74)
-    half = math.max(9, math.floor(half / math.max(1, getCore():getZoom(n))))
     local k, long, wide = half / 14, 9, 9
     if m.far then long, wide = 17, 12 end
     local box = half / math.max(math.abs(dx), math.abs(dy)) -- 方牌的中心沿尖角方向到邊
     local edge = style.round and half or box
     local reach = edge + long * k -- 尖角的尖到牌子中心
-    local stacked = m.below and m.below.from <= M.clock -- 同一扇門已經有門的牌子：窗的牌子疊在它後面，共用一個尖角
-    if stacked then reach = box * 3 + (long + 2) * k end
-    local cx = math.floor(isoToScreenX(n, m.tx, m.ty, m.tz) - getPlayerScreenLeft(n) - dx * reach + 0.5) -- 整個畫面的座標換成自己那一格的
-    local cy = math.floor(isoToScreenY(n, m.tx, m.ty, m.tz) - getPlayerScreenTop(n) - dy * reach + 0.5)
+    local under, b = 0, m.below -- 同一個位置已經有幾張牌子（門的）：這張疊在它們後面，共用一個尖角
+    while b do
+        if b.from <= M.clock then under = under + 1 end
+        b = b.below
+    end
+    local stacked = under > 0
+    if stacked then reach = box * (1 + 2 * under) + (long + 2 * under) * k end
+    local cx = math.floor(isoToScreenX(n, m.tx, m.ty, m.tz) - left - dx * reach + 0.5) -- 整個畫面的座標換成自己那一格的
+    local cy = math.floor(isoToScreenY(n, m.tx, m.ty, m.tz) - top - dy * reach + 0.5)
     if not stacked then wedge(cx, cy, dx, dy, edge - 3 * k, edge + long * k, wide * k, DARK, a) end
     style.texture = style.texture or M.texture(style.icon)
     layer:drawTextureScaled(style.texture, cx - half, cy - half, half * 2, half * 2, a, 1, 1, 1)
@@ -97,12 +105,18 @@ local Layer = ISUIElement:derive("MinidoracatCarCheckLayer")
 
 function Layer:render()
     if #self.marks == 0 then return end
-    local p, range = getSpecificPlayer(self.playerNum), M.option("range")
+    local n = self.playerNum
+    local p, range = getSpecificPlayer(n), M.option("range")
+    -- 牌子寬度的一半：跟著字級放大；鏡頭拉遠時跟著縮，相鄰兩扇門才不會疊在一起
+    local half = math.max(14, getTextManager():getFontHeight(UIFont.Small) * 0.74)
+    half = math.max(9, math.floor(half / math.max(1, getCore():getZoom(n))))
+    local left, top = getPlayerScreenLeft(n), getPlayerScreenTop(n)
     for _, m in ipairs(self.marks) do
         local dx, dy, age = m.x - p:getX(), m.y - p:getY(), M.clock - m.from
         local near = range - math.sqrt(dx * dx + dy * dy) -- 最後一格的距離淡出
         if near > 0 and age >= 0 then
-            draw(self, m, math.min(1, near) * math.max(DIM, math.min(1, 1 - (age - CLEAR) / FADE * (1 - DIM))))
+            local a = math.min(1, near) * math.max(DIM, math.min(1, 1 - (age - CLEAR) / FADE * (1 - DIM)))
+            draw(self, m, a, half, left, top)
         end
     end
 end

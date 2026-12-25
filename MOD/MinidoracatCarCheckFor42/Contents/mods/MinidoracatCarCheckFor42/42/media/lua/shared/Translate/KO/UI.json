@@ -14,7 +14,7 @@
   "UI_MinidoracatCarCheck_reopen": "숨긴 아이콘을 다음에 차에서 내릴 때 다시 표시",
   "UI_MinidoracatCarCheck_reopen_tooltip": "끄면 차량 메뉴(기본 V)나\n단축키로 직접 다시 켜야 합니다.",
   "UI_MinidoracatCarCheck_key": "문·전조등 아이콘 숨기기/표시",
-  "UI_MinidoracatCarCheck_key_tooltip": "기본으로 지정된 키가 없습니다.\n차량 메뉴(기본 V)에서도 바꿀 수 있습니다.",
+  "UI_MinidoracatCarCheck_key_tooltip": "기본으로 지정된 키가 없습니다.\n키 하나만 쓸 수 있습니다(Ctrl, Shift, Alt 조합 불가).\n차량 메뉴(기본 V)에서도 바꿀 수 있습니다.",
   "UI_MinidoracatCarCheck_open": "%1: 열려 있음",
   "UI_MinidoracatCarCheck_missing": "%1: 없음",
   "UI_MinidoracatCarCheck_down": "%1: 열려 있음",

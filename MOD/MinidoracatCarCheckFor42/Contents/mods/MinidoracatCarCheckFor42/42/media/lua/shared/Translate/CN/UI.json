@@ -14,7 +14,7 @@
   "UI_MinidoracatCarCheck_reopen": "隐藏图标后，下次下车自动恢复",
   "UI_MinidoracatCarCheck_reopen_tooltip": "关掉的话，要自己从车辆圆环菜单（默认 V）\n或用快捷键再打开。",
   "UI_MinidoracatCarCheck_key": "隐藏／显示车门车灯图标",
-  "UI_MinidoracatCarCheck_key_tooltip": "默认没有设置按键。\n也可以用车辆圆环菜单（默认 V）切换。",
+  "UI_MinidoracatCarCheck_key_tooltip": "默认没有设置按键。只能设单个按键，\n不能搭配 Ctrl、Shift 或 Alt。\n也可以用车辆圆环菜单（默认 V）切换。",
   "UI_MinidoracatCarCheck_open": "%1没关",
   "UI_MinidoracatCarCheck_missing": "%1不见了",
   "UI_MinidoracatCarCheck_down": "%1没摇上",

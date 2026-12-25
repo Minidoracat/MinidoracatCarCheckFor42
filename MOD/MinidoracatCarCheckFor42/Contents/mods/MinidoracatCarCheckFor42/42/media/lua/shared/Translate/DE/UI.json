@@ -14,7 +14,7 @@
   "UI_MinidoracatCarCheck_reopen": "Ausgeblendete Symbole kommen beim nächsten Aussteigen zurück",
   "UI_MinidoracatCarCheck_reopen_tooltip": "Wenn aus, holst du sie selbst über das Fahrzeugradialmenü (standardmäßig V)\noder mit der Taste unten zurück.",
   "UI_MinidoracatCarCheck_key": "Tür- und Lichtsymbole ausblenden / anzeigen",
-  "UI_MinidoracatCarCheck_key_tooltip": "Standardmäßig ist keine Taste belegt.\nIm Fahrzeugradialmenü (standardmäßig V) gibt es denselben Schalter.",
+  "UI_MinidoracatCarCheck_key_tooltip": "Standardmäßig ist keine Taste belegt. Nur einzelne Tasten, nicht zusammen mit Strg, Umschalt oder Alt.\nIm Fahrzeugradialmenü (standardmäßig V) gibt es denselben Schalter.",
   "UI_MinidoracatCarCheck_open": "%1: offen",
   "UI_MinidoracatCarCheck_missing": "%1: fehlt",
   "UI_MinidoracatCarCheck_down": "%1: offen",

@@ -24,7 +24,8 @@ end
 Events.OnKeyPressed.Add(function(key)
     if key == Keyboard.KEY_NONE or key ~= M.option("key") then return end
     local p = getSpecificPlayer(0)
-    if p and not p:isDead() then M.toggle(p) end
+    if not p or p:isDead() or isGamePaused() or MainScreen.instance:isVisible() then return end -- 多人開 ESC 選單不會暫停
+    M.toggle(p)
 end)
 
 -- 睡前要多寫的幾行：自己旁邊那扇排最前面並講後果，後車廂碰不到座位不列。都關好了回 nil

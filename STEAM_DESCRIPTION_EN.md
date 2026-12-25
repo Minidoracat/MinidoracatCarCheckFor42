@@ -7,7 +7,7 @@ Required: no other mods | Single player and multiplayer | Can be added or remove
 
 [h2]✨ Highlights[/h2]
 [h3]Walk up and see which door is open[/h3]
-A door left open or missing, a window rolled down or without glass, an open trunk: each has its own icon, and the tip points at that door. The side hidden behind the car is covered too: its icon sits on the roof and points that way.
+A door left open or missing, a window rolled down or without glass, an open trunk: each gets an icon whose tip points at the spot. Red is for doors, yellow for windows and the trunk. The side hidden behind the car is covered too: its icon sits on the roof and points that way.
 
 [h3]A reminder when you leave the lights on[/h3]
 Get out with the engine off and the lights still on, and a line pops up over your head, with an icon on the front of the car. Only for cars you have sat in or have the key to.
@@ -17,7 +17,7 @@ The window that asks if you want to sleep also lists what is still open. The doo
 
 [h2]🚀 Getting started[/h2]
 [olist]
-[*] [b]Just subscribe:[/b] walk up to a parked car and icons appear where something is open; they fade after 5 seconds
+[*] [b]Subscribe and enable it:[/b] walk up to a parked car and icons appear where something is open; they fade after 5 seconds
 [*] [b]Hide them for now:[/b] press V in or next to a car and pick "Hide all door and light icons"; they come back when you next get out of a car
 [*] [b]Settings:[/b] ESC → OPTIONS → MODS → "Car Door & Light Check". Every part can be turned off, and you can set how close you need to be; press APPLY when done
 [/olist]

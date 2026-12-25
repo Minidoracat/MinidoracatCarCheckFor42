@@ -14,7 +14,7 @@
   "UI_MinidoracatCarCheck_reopen": "Hidden icons come back when you next get out of a car",
   "UI_MinidoracatCarCheck_reopen_tooltip": "When off, bring them back yourself from the vehicle radial menu (V by default)\nor with the key below.",
   "UI_MinidoracatCarCheck_key": "Hide / show door and light icons",
-  "UI_MinidoracatCarCheck_key_tooltip": "No key is set by default.\nThe vehicle radial menu (V by default) has the same switch.",
+  "UI_MinidoracatCarCheck_key_tooltip": "No key is set by default. Single keys only, no combinations with Ctrl, Shift or Alt.\nThe vehicle radial menu (V by default) has the same switch.",
   "UI_MinidoracatCarCheck_open": "%1 is open",
   "UI_MinidoracatCarCheck_missing": "%1 is missing",
   "UI_MinidoracatCarCheck_down": "%1 is down",

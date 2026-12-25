@@ -14,7 +14,7 @@
   "UI_MinidoracatCarCheck_reopen": "Ícones ocultos voltam na próxima vez que você sair de um veículo",
   "UI_MinidoracatCarCheck_reopen_tooltip": "Se desativado, mostre-os de novo pelo menu radial do veículo (V por padrão)\nou com a tecla abaixo.",
   "UI_MinidoracatCarCheck_key": "Ocultar / mostrar ícones de portas e luzes",
-  "UI_MinidoracatCarCheck_key_tooltip": "Nenhuma tecla é definida por padrão.\nO menu radial do veículo (V por padrão) tem a mesma opção.",
+  "UI_MinidoracatCarCheck_key_tooltip": "Nenhuma tecla é definida por padrão. Só uma tecla, sem combinar com Ctrl, Shift ou Alt.\nO menu radial do veículo (V por padrão) tem a mesma opção.",
   "UI_MinidoracatCarCheck_open": "%1: aberta",
   "UI_MinidoracatCarCheck_missing": "%1: faltando",
   "UI_MinidoracatCarCheck_down": "%1: abaixada",

@@ -14,7 +14,7 @@
   "UI_MinidoracatCarCheck_reopen": "Ukryte ikony wracają przy następnym wyjściu z pojazdu",
   "UI_MinidoracatCarCheck_reopen_tooltip": "Gdy wyłączone, trzeba je przywrócić w menu kołowym pojazdu (domyślnie V)\nlub klawiszem poniżej.",
   "UI_MinidoracatCarCheck_key": "Ukryj / pokaż ikony drzwi i świateł",
-  "UI_MinidoracatCarCheck_key_tooltip": "Domyślnie żaden klawisz nie jest przypisany.\nTa sama opcja jest w menu kołowym pojazdu (domyślnie V).",
+  "UI_MinidoracatCarCheck_key_tooltip": "Domyślnie żaden klawisz nie jest przypisany. Tylko pojedynczy klawisz, bez Ctrl, Shift ani Alt.\nTa sama opcja jest w menu kołowym pojazdu (domyślnie V).",
   "UI_MinidoracatCarCheck_open": "%1: otwarte",
   "UI_MinidoracatCarCheck_missing": "%1: brak",
   "UI_MinidoracatCarCheck_down": "%1: opuszczona",

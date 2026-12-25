@@ -9,7 +9,7 @@ local SETTLE = 2000 -- 自己坐的車停穩多久，圖示才回來
 local KEEP = 2000 -- 離開多久以上，再回來才算重新走近
 local WAIT = 3000 -- 看著它打開的門，開多久才算忘了關：正常上下車也會開一兩秒
 local GLOW, PATIENCE = 1500, 5000 -- 下車後車燈要連續亮多久才說、最多等多久
-local STILL = 0.8 -- 時速低於這個算停著，和 BaseVehicle.isStopped 相同
+local STILL = 0.8 -- 時速低於這個算停著，沿用 BaseVehicle.isStopped 的車速門檻
 
 local SWITCH = { open = "doors", missing = "doors", rear = "doors", down = "windows", broken = "windows", lamp = "lights" }
 local BRIEF = { open = true, rear = true, lamp = true } -- 正常使用也會短暫出現的，要等 WAIT（有些 MOD 車上鎖會閃頭燈）
@@ -51,7 +51,8 @@ end
 local function remind(st)
     local left = st.left
     if not left then return end
-    if M.clock - left.at > PATIENCE or left.car:getDriver() or not M.option("lights") then
+    -- 被刪掉或撞毀的車，燈的狀態會停在亮著
+    if M.clock - left.at > PATIENCE or left.car:getDriver() or left.car:isRemovedFromWorld() or not M.option("lights") then
         st.left = nil
     elseif not M.lamp(left.car) then
         left.since = nil
@@ -68,7 +69,7 @@ end
 local function isKey(item, id) return item:getKeyId() == id end
 local function mine(st, v) -- 這次上線坐過，或身上（含背包、鑰匙圈）有鑰匙
     local id = v:getKeyId()
-    return st.rode[id] or st.p:getInventory():containsEvalArgRecurse(isKey, id)
+    return st.rode[id] or st.p:getInventory():containsTagEvalArgRecurse(ItemTag.CAR_KEY, isKey, id)
 end
 
 local function couldSee(n, x, y, z)
@@ -76,31 +77,38 @@ local function couldSee(n, x, y, z)
     return sq and sq:isCouldSee(n)
 end
 
-local function inspect(n, st, v, marks, range)
-    local now, car, z = M.clock, touch(st, v), v:getZ()
-    local px, py, seen = st.p:getX(), st.p:getY(), couldSee(n, v:getX(), v:getY(), z)
-    local list = M.faults(v)
+-- 記住這台車每一處是什麼時候開始沒關好的，回 { { part, kind, since = 那筆紀錄 }, ... }
+local function track(st, v)
+    local car, list = touch(st, v), M.faults(v)
     local lamp = v ~= st.riding and not v:getDriver() and M.lamp(v) -- 坐在車上看儀表板就知道，不用畫
     if lamp then list[#list + 1] = { part = lamp, kind = "lamp" } end
-    local old, last = car.faults, nil
+    local old = car.faults
     car.faults = {} -- 關好的就此忘掉，再打開從頭算
     for _, f in ipairs(list) do
         local id = f.part:getId() .. f.kind
-        local e = old[id] or { after = car.known and BRIEF[f.kind] and now + WAIT or now }
-        car.faults[id] = e
-        local m = M.option(SWITCH[f.kind]) and M.place(v, f)
+        f.since = old[id] or { after = car.known and BRIEF[f.kind] and M.clock + WAIT or M.clock }
+        car.faults[id] = f.since
+    end
+    car.known = true
+    return list
+end
+
+local function inspect(n, st, v, marks, range)
+    local now, z, spots = M.clock, v:getZ(), {}
+    local px, py, seen = st.p:getX(), st.p:getY(), couldSee(n, v:getX(), v:getY(), z)
+    for _, f in ipairs(track(st, v)) do
+        local e, m = f.since, M.option(SWITCH[f.kind]) and M.place(v, f)
         if m and (seen or couldSee(n, m.x, m.y, z)) then
             local dx, dy = m.x - px, m.y - py
-            if dx * dx + dy * dy < range * range and (not lamp or f.part ~= lamp or mine(st, v)) then
+            if dx * dx + dy * dy < range * range and (f.kind ~= "lamp" or mine(st, v)) then
                 if not e.near or now - e.near > KEEP then e.from = math.max(now, e.after) end
                 e.near, m.from = now, e.from
-                if last and last.part == m.part then m.below = last end
-                last = m
+                local area = f.part:getArea() -- 門和它的窗、有些 MOD 車的後側窗和前門，寫的是同一塊
+                m.below, spots[area] = spots[area], m
                 marks[#marks + 1] = m
             end
         end
     end
-    car.known = true
 end
 
 local function scan(n, st)
@@ -129,12 +137,13 @@ local function watch(n, p, look)
     if not look then return end
     remind(st)
     local now = M.clock
-    if st.riding then
-        touch(st, st.riding)
-        if st.riding:getCurrentAbsoluteSpeedKmHour() >= STILL then st.movedAt = now end
+    if st.riding and st.riding:getCurrentAbsoluteSpeedKmHour() >= STILL then st.movedAt = now end
+    if st.hidden or p:isAsleep() or (st.riding and now - st.movedAt < SETTLE) then
+        layer.marks = {}
+        if st.riding then track(st, st.riding) end -- 不畫也要記：途中開關過的門，才不會沿用舊的時間
+    else
+        layer.marks = scan(n, st)
     end
-    local show = not st.hidden and not p:isAsleep() and now - st.movedAt >= SETTLE
-    layer.marks = show and scan(n, st) or {}
     for v, car in pairs(st.cars) do
         if now - car.last > KEEP then st.cars[v] = nil end
     end
@@ -143,7 +152,7 @@ end
 local ticked, due = getTimestampMs(), 0
 Events.OnTick.Add(function()
     local now = getTimestampMs()
-    M.clock = M.clock + math.max(0, math.min(250, now - ticked)) -- 暫停時沒有 OnTick，那段不算；電腦時間往回調也不會卡住
+    M.clock = M.clock + math.max(0, math.min(250, now - ticked)) -- 暫停時沒有 OnTick，暫停多久都最多算 250；電腦時間往回調也不會卡住
     ticked = now
     local look = M.clock >= due
     if look then due = M.clock + EVERY end

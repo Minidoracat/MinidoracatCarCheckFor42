@@ -14,7 +14,7 @@
   "UI_MinidoracatCarCheck_reopen": "Скрытые значки вернутся, когда вы снова выйдете из машины",
   "UI_MinidoracatCarCheck_reopen_tooltip": "Если выключено, верните их сами через радиальное меню транспорта (по умолчанию V)\nили клавишей ниже.",
   "UI_MinidoracatCarCheck_key": "Скрыть / показать значки дверей и фар",
-  "UI_MinidoracatCarCheck_key_tooltip": "По умолчанию клавиша не назначена.\nТо же самое есть в радиальном меню транспорта (по умолчанию V).",
+  "UI_MinidoracatCarCheck_key_tooltip": "По умолчанию клавиша не назначена. Только одна клавиша, без сочетаний с Ctrl, Shift или Alt.\nТо же самое есть в радиальном меню транспорта (по умолчанию V).",
   "UI_MinidoracatCarCheck_open": "%1: открыто",
   "UI_MinidoracatCarCheck_missing": "%1: отсутствует",
   "UI_MinidoracatCarCheck_down": "%1: опущено",
