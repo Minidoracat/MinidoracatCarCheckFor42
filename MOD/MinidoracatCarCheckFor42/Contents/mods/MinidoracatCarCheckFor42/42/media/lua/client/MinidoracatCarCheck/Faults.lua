@@ -5,7 +5,8 @@ local M = MinidoracatCarCheck
 -- 座位旁的門和它的窗以外還要看的零件，每種車只找一次
 -- cargo 後車廂、貨廂、側門。MOD 車各取各的名字，所以收名字有 Door 或 Hatch 的；引擎蓋不算，
 --       有 Armor 的也不算（有些車拿「門」來做可拆的裝甲片）
--- glass 沒有裝在座位門上的側窗（原版 SmallCar、OffRoad 的後側窗）。擋風玻璃不算；撞爛的廢車沒有座位，窗全是破的，也不算
+-- glass 沒有裝在座位門上的側窗（原版 SmallCar、OffRoad 的後側窗）。擋風玻璃不算；撞爛的廢車沒有座位，窗全是破的，也不算；
+--       沒寫位置的不是真的窗（有些戰車 MOD 拿「窗」做砲塔、履帶的動畫）
 local others = {}
 local function otherParts(v)
     local name, seats = v:getScriptName(), v:getMaxPassengers()
@@ -20,7 +21,7 @@ local function otherParts(v)
         local id, parent = part:getId(), part:getParent()
         if part:getDoor() and not done[id] and (id:find("Door") or id:find("Hatch")) and not id:find("Armor") then
             table.insert(out.cargo, id)
-        elseif part:getWindow() and seats > 0 and not id:find("Windshield") and not (parent and done[parent:getId()]) then
+        elseif part:getWindow() and seats > 0 and v:getScript():getAreaById(part:getArea()) and not id:find("Windshield") and not (parent and done[parent:getId()]) then
             table.insert(out.glass, id)
         end
     end

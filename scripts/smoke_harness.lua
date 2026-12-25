@@ -103,6 +103,10 @@ local function boot(opt)
             glass.window = Window{ open = false, hp = 100, part = glass }
         end
         for _, id in ipairs({ "TrunkDoor", "EngineDoor", table.unpack(o.extra or {}) }) do add(id, { door = Door{ open = false } }) end
+        for _, id in ipairs(o.sham or {}) do -- 戰車 MOD 拿「窗」做動畫的零件，沒寫位置
+            local part = add(id, { area = "none" })
+            part.window = Window{ open = false, hp = 0, part = part }
+        end
         for _, id in ipairs({ "HeadlightLeft", "HeadlightRight", "HeadlightRearLeft" }) do v.lamps[#v.lamps + 1] = add(id, { light = Light{ on = false } }) end
         function v.lit(on) -- 坐過駕駛座的車，燈泡會跟著開關走
             v.switch = on
@@ -745,6 +749,12 @@ do
         v.part.WindowRearLeft.window.hp = 0
         G.run(300)
         same(G.sleep(p).text, "Sleep?\n" .. text("broken", "Window Rear Left"), "沒有門的後側窗破了：列出來，但不說是自己旁邊那扇（咬不到）")
+    end
+    do
+        local G, v, p = scene(nil, { car = { sham = { "RKCABTur" } } })
+        G.enter(p, v, 0)
+        G.run(300)
+        same(G.sleep(p).text, "Sleep?", "戰車 MOD 拿「窗」做砲塔動畫：壞了也不列")
     end
     local _, G, v, p = bed(messy)
     local before = G.data[0].vehicleSleepModal.text
