@@ -94,7 +94,7 @@ local function track(st, v)
 end
 
 local function inspect(n, st, v, marks, range)
-    local now, z, spots = M.clock, v:getZ(), {}
+    local now, z, own = M.clock, v:getZ(), {}
     local px, py, seen = st.p:getX(), st.p:getY(), couldSee(n, v:getX(), v:getY(), z)
     for _, f in ipairs(track(st, v)) do
         local e, m = f.since, M.option(SWITCH[f.kind]) and M.place(v, f)
@@ -103,12 +103,12 @@ local function inspect(n, st, v, marks, range)
             if dx * dx + dy * dy < range * range and (f.kind ~= "lamp" or mine(st, v)) then
                 if not e.near or now - e.near > KEEP then e.from = math.max(now, e.after) end
                 e.near, m.from = now, e.from
-                local area = f.part:getArea() -- 門和它的窗、有些 MOD 車的後側窗和前門，寫的是同一塊
-                m.below, spots[area] = spots[area], m
-                marks[#marks + 1] = m
+                if m.from <= now then own[#own + 1] = m end -- 還在等的不畫，也不佔別張的位置
             end
         end
     end
+    M.arrange(n, own)
+    for _, m in ipairs(own) do marks[#marks + 1] = m end
 end
 
 local function scan(n, st)
@@ -162,18 +162,16 @@ Events.OnTick.Add(function()
     end
 end)
 
-function M.showing(n) -- 現在畫面上有沒有圖示
-    for _, m in ipairs(M.layer(n).marks) do
-        if m.from <= M.clock then return true end
-    end
-    return false
-end
+function M.showing(n) return #M.layer(n).marks > 0 end -- 現在畫面上有沒有圖示
 
 -- 隱藏或重新顯示全部圖示。只影響圖示，下車飄字與睡前提醒照常
 function M.toggle(p)
     local n = p:getPlayerNum()
     local st = state(n, p)
     st.hidden = not st.hidden
-    st.cars, M.layer(n).marks = {}, {} -- 再打開時從頭清楚一次
+    M.layer(n).marks = {}
+    for _, car in pairs(st.cars) do -- 再打開時從頭清楚一次。門開多久照樣記著：正在下車時按的，門關上前不會閃
+        for _, e in pairs(car.faults) do e.near = nil end
+    end
     HaloTextHelper.addText(p, M.text(st.hidden and "hidden" or "shown"))
 end

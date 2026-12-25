@@ -45,6 +45,9 @@ local AREAS = {
 }
 -- 照原版 SmallCar：只有兩扇前門，後側窗不掛在門上、位置寫在後輪旁
 local SMALL = { name = "Base.SmallCar", doors = { "DoorFrontLeft", "DoorFrontRight" }, loose = { WindowRearLeft = "TireRearLeft", WindowRearRight = "TireRearRight" } }
+-- 照原版 OffRoad：車短，後側窗緊接在前門後面，牌子最容易擠在一起
+local OFFROAD = { name = "Base.OffRoad", doors = SMALL.doors, loose = SMALL.loose, areas = { DoorFrontLeft = { 1.19, -0.12, 0.86, 0.86 }, DoorFrontRight = { -1.19, -0.12, 0.86, 0.86 },
+    TireRearLeft = { 1.19, -0.98, 0.86, 0.86 }, TireRearRight = { -1.19, -0.98, 0.86, 0.86 }, TrunkDoor = { 0, -2.09, 1.52, 0.86 } } }
 
 local function boot(opt)
     local G = { now = 5000000, events = {}, ui = {}, draws = {}, polys = {}, halos = {}, sounds = {}, cars = {}, players = {}, data = {}, menus = {}, keyChecks = 0,
@@ -79,11 +82,11 @@ local function boot(opt)
         getLightCount = function(s) return #s.lamps end, getLightByIndex = function(s, i) return s.lamps[i + 1] end, getHeadlightsOn = function(s) return s.switch end,
         isEngineRunning = function(s) return s.engine end, isAlarmActive = function(s) return s.alarm end, getKeyId = function(s) return s.key end,
         isRemovedFromWorld = function(s) return s.gone end, getDriver = function(s) return s.seats[0] end, getSeat = function(s, p) for i, who in pairs(s.seats) do if who == p then return i end end return -1 end,
-        getCurrentAbsoluteSpeedKmHour = function(s) return s.speed end, getWorldPos = function(s, x, _, y, out) out.a, out.b = s.x - x, s.y - y; return out end, -- 車頭朝北
+        getCurrentAbsoluteSpeedKmHour = function(s) return s.speed end, getWorldPos = function(s, x, _, y, out) out.a, out.b = s.x + x * s.hy + y * s.hx, s.y - x * s.hx + y * s.hy; return out end,
     })
-    function G.car(o)
-        local v = Vehicle{ x = o.x or 100, y = o.y or 100, z = 0, speed = 0, key = 7000 + #G.cars, switch = false, engine = false, alarm = false, gone = false, seats = {}, order = {}, part = {}, lamps = {},
-            name = o.name or "Base.CarNormal", script = Script{ areas = setmetatable({}, { __index = AREAS }), long = 4.8, shapes = o.shapes or {} },
+    function G.car(o) -- 車頭朝北
+        local v = Vehicle{ x = o.x or 100, y = o.y or 100, z = 0, hx = 0, hy = -1, speed = 0, key = 7000 + #G.cars, switch = false, engine = false, alarm = false, gone = false, seats = {}, order = {}, part = {}, lamps = {},
+            name = o.name or "Base.CarNormal", script = Script{ areas = setmetatable(o.areas or {}, { __index = AREAS }), long = 4.8, shapes = o.shapes or {} },
             doors = o.doors or { "DoorFrontLeft", "DoorFrontRight", "DoorRearLeft", "DoorRearRight" } }
         local function add(id, f)
             local p = Part{ id = id, area = false, parent = false, item = true, itemType = true, door = false, window = false, child = false, light = false }
@@ -626,6 +629,15 @@ do
     G.run(300)
     same(G.alpha("open"), 1, "再打開：從清楚開始")
     same(G.halos[2].text, text("shown"), "頭上寫已顯示")
+    G.run(8000)
+    same(G.alpha("open"), 0.4, "看久了變淡")
+    G.v()
+    G.pick(hide)
+    G.run(300)
+    G.v()
+    G.pick(show)
+    G.run(300)
+    same(G.alpha("open"), 1, "變淡以後，藏起來馬上又打開：一樣從清楚開始")
 
     G.v()
     G.pick(hide)
@@ -637,9 +649,7 @@ do
     v.part.WindowRearRight.window.hp = 0
     G.leave(p)
     G.run(300)
-    same(G.see(), "broken", "下車：自動恢復，破窗馬上標")
-    G.run(3000)
-    same(G.see(), "broken open", "下車：門照樣開滿 3 秒才標")
+    same(G.see(), "broken open", "下車：自動恢復，隱藏前就開著的門和破窗馬上標")
     G.v()
     G.pick(hide)
     G.enter(p, v)
@@ -649,6 +659,30 @@ do
     G.leave(p)
     G.run(300)
     same(G.see(), "broken open", "隱藏著坐了 4 秒才下車：原本就開著的門馬上標，剛打開的那扇還要等")
+
+    G, v, p = scene()
+    G.options.key.value = 34
+    G.enter(p, v)
+    G.run(4000)
+    open("DoorFrontLeft")(v)
+    G.run(200)
+    G.key(34)
+    G.run(200)
+    G.leave(p)
+    G.run(300)
+    same(G.see(), "", "下車途中（門開了、人還在車裡）按隱藏鍵：正常下車不會閃一下")
+    G.run(3000)
+    same(G.see(), "open", "下車途中按隱藏鍵：真的忘了關，照樣開滿 3 秒標出來")
+
+    G, v, p = scene()
+    G.options.key.value = 34
+    G.key(34)
+    G.run(3000)
+    open("DoorFrontLeft")(v)
+    G.enter(p, v)
+    G.key(34)
+    G.run(300)
+    same(G.see(), "", "藏著上車、門還沒關上就叫回圖示：不會閃一下")
 
     local function hidden(options)
         local g, w, q = scene(open("DoorFrontRight"), { options = options })
@@ -851,8 +885,47 @@ do
             local p, q = G.draws[i], G.draws[j]
             apart = apart and (math.abs(p.x - q.x) >= p.w or math.abs(p.y - q.y) >= p.h)
         end end
-        check(apart, "MOD 車把後側窗的位置寫成前門那一塊：三張牌往上疊、互不蓋住")
+        check(apart, "MOD 車把後側窗的位置寫成前門那一塊：三張牌互不蓋住、共用一個尖角")
     end
+    local v
+    G, v = scene(function(w) w.part.WindowFrontRight.window.hp = 0 end)
+    open("DoorFrontRight")(v)
+    G.run(1000)
+    G.see()
+    check(#G.draws == 1 and #G.polys == 2, "門剛打開、還在等：不佔窗的位置，窗的牌子自己有尖角")
+
+    -- 車停得正時看不出來：斜停、車小、鏡頭拉遠，幾扇門在畫面上會擠在一起
+    local function covered(change, wide, label, car)
+        local g, w = scene(change, { car = car or { name = "Base.Slant" } })
+        local worst = { [1] = 0, [1.5] = 0, [2] = 0, [2.5] = 0 }
+        for deg = 0, 355, 5 do
+            w.hx, w.hy = math.cos(math.rad(deg)), math.sin(math.rad(deg))
+            for zoom, was in pairs(worst) do
+                g.zoom = zoom
+                g.run(150)
+                g.see()
+                for i = 1, #g.draws do for j = i + 1, #g.draws do
+                    local p, q = g.draws[i], g.draws[j]
+                    was = math.max(was, math.max(0, p.w - math.abs(p.x - q.x)) * math.max(0, p.h - math.abs(p.y - q.y)) / (p.w * p.h))
+                end end
+                worst[zoom] = was
+            end
+        end
+        check(worst[1] == 0 and math.max(worst[1.5], worst[2], worst[2.5]) <= wide,
+            label .. string.format("（最多被蓋住：鏡頭 1 倍 %.0f%%、1.5 倍 %.0f%%、2 倍 %.0f%%、2.5 倍 %.0f%%）", worst[1] * 100, worst[1.5] * 100, worst[2] * 100, worst[2.5] * 100))
+    end
+    covered(function(w)
+        for _, id in ipairs({ "DoorFrontLeft", "DoorRearLeft", "TrunkDoor" }) do open(id)(w) end
+        w.part.WindowFrontLeft.window.hp = 0
+    end, 0.25, "斜停，左側三處加後車廂")
+    covered(function(w)
+        for _, id in ipairs({ "DoorFrontLeft", "DoorFrontRight", "DoorRearLeft", "DoorRearRight", "TrunkDoor" }) do open(id)(w) end
+        for _, id in ipairs({ "WindowFrontLeft", "WindowFrontRight", "WindowRearLeft", "WindowRearRight" }) do w.part[id].window.hp = 0 end
+    end, 0.5, "斜停，九處全都沒關好")
+    covered(function(w)
+        for _, id in ipairs({ "DoorFrontLeft", "DoorFrontRight", "TrunkDoor" }) do open(id)(w) end
+        for _, id in ipairs({ "WindowFrontLeft", "WindowFrontRight", "WindowRearLeft", "WindowRearRight" }) do w.part[id].window.hp = 0 end
+    end, 0.5, "斜停，越野車的側窗也全破", OFFROAD)
     G = scene(function(v) open("DoorFrontRight")(v); v.part.WindowFrontRight.window.hp = 0 end, { options = { doors = false } })
     G.see()
     check(#G.draws == 1 and #G.polys == 2, "關掉車門選項時，窗的牌子自己有尖角")
