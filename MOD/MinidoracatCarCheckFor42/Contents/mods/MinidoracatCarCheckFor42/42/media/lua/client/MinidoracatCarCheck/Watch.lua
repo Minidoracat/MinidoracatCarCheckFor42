@@ -107,7 +107,7 @@ local function inspect(n, st, v, marks, range)
             end
         end
     end
-    M.arrange(n, own)
+    if #own > 0 then M.arrange(n, own) end
     for _, m in ipairs(own) do marks[#marks + 1] = m end
 end
 
@@ -145,7 +145,7 @@ local function watch(n, p, look)
         layer.marks = scan(n, st)
     end
     for v, car in pairs(st.cars) do
-        if now - car.last > KEEP then st.cars[v] = nil end
+        if now - car.last > WAIT then st.cars[v] = nil end -- 藏起來時不看附近的車：要記到滿 WAIT，叫回來才知道剛打開的門還差多久
     end
 end
 

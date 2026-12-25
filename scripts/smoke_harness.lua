@@ -677,7 +677,7 @@ do
     G, v, p = scene()
     G.options.key.value = 34
     G.key(34)
-    G.run(3000)
+    G.run(5000)
     open("DoorFrontLeft")(v)
     G.enter(p, v)
     G.key(34)
@@ -698,6 +698,20 @@ do
     G.leave(p)
     G.run(10000)
     same(G.see(), "", "關掉自動恢復：下車也不會回來")
+    G, v, p = scene(nil, { options = { reopen = false } })
+    G.options.key.value = 34
+    G.enter(p, v)
+    G.run(3000)
+    open("DoorFrontLeft")(v)
+    G.run(150)
+    G.key(34)
+    G.leave(p)
+    G.run(2250)
+    G.key(34)
+    G.run(300)
+    same(G.see(), "", "關掉自動恢復，下車途中藏起來、下車後自己叫回：門開不到 3 秒還不標")
+    G.run(600)
+    same(G.see(), "open", "關掉自動恢復，自己叫回後：門開滿 3 秒就標")
 
     G, v, p = hidden()
     G.enter(p, v)
@@ -926,6 +940,28 @@ do
         for _, id in ipairs({ "DoorFrontLeft", "DoorFrontRight", "TrunkDoor" }) do open(id)(w) end
         for _, id in ipairs({ "WindowFrontLeft", "WindowFrontRight", "WindowRearLeft", "WindowRearRight" }) do w.part[id].window.hp = 0 end
     end, 0.5, "斜停，越野車的側窗也全破", OFFROAD)
+    do -- 尖的位置要和「只有它一處沒關好」時相同
+        local function glass(w) w.part.WindowRearLeft.window.hp = 0 end
+        local g1, w1 = scene(glass, { car = OFFROAD })
+        local g2, w2 = scene(function(w) glass(w); open("DoorFrontLeft")(w) end, { car = OFFROAD })
+        local moved, astray = 0, 0
+        for deg = 0, 355, 5 do
+            for g, w in pairs({ [g1] = w1, [g2] = w2 }) do
+                w.hx, w.hy = math.cos(math.rad(deg)), math.sin(math.rad(deg))
+                g.run(150)
+                g.see()
+            end
+            local d, tip = g1.draws[1], g1.polys[1]
+            if tip.ty > d.y + d.h then -- 靠鏡頭那側
+                local home, hit = false, false
+                for _, q in ipairs(g2.draws) do home = home or q.icon == "broken" and q.x == d.x and q.y == d.y end
+                for _, q in ipairs(g2.polys) do hit = hit or math.abs(q.tx - tip.tx) <= 1 and math.abs(q.ty - tip.ty) <= 1 end
+                if not home then moved = moved + 1 end
+                if not hit then astray = astray + 1 end
+            end
+        end
+        check(moved > 0 and astray == 0, "讓到旁邊的牌子，尖角照樣指著自己那扇窗（" .. moved .. " 個角度讓開，" .. astray .. " 個指錯）")
+    end
     G = scene(function(v) open("DoorFrontRight")(v); v.part.WindowFrontRight.window.hp = 0 end, { options = { doors = false } })
     G.see()
     check(#G.draws == 1 and #G.polys == 2, "關掉車門選項時，窗的牌子自己有尖角")

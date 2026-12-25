@@ -38,7 +38,7 @@ https://steamcommunity.com/sharedfiles/filedetails/?id=XXXX
 [list]
 [*] [b]Distance[/b]: within 6 tiles of that door, fading out over the last tile. You can change the distance in the settings.
 [*] [b]Fading[/b]: icons fade after 5 seconds but stay on screen. Walk away for 2 seconds or more and they are clear again when you come back.
-[*] [b]Doors that were just opened[/b]: by you getting in or out, or by a teammate, have to stay open for 3 seconds to count as forgotten. Doors that were already open when you walk up show at once.
+[*] [b]Doors that were just opened[/b]: by you getting in or out, or by a teammate, have to stay open for 3 seconds to count as forgotten. A door that has been open for a while shows as soon as you walk up.
 [*] [b]Driving[/b]: all icons are put away while your car moves and come back 2 seconds after it stops.
 [*] [b]Never shown[/b]: through walls, on other floors, on cars that are moving, or while you sleep.
 [/list]
