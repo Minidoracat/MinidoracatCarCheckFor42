@@ -827,7 +827,7 @@ do
             G.zoom = zoom
             G.see()
             local p, q = G.draws[1], G.draws[2]
-            check(#G.draws == 2 and #G.polys == 2 and (math.abs(p.x - q.x) >= p.w or math.abs(p.y - q.y) >= p.h), "同一扇門的門與窗（" .. id .. "，鏡頭 " .. zoom .. " 倍）：兩張牌不重疊、共用一個尖角")
+            check(#G.draws == 2 and #G.polys == 2 and math.abs(p.x - q.x) <= 1 and p.y - q.y >= p.h, "同一扇門的門與窗（" .. id .. "，鏡頭 " .. zoom .. " 倍）：窗的牌疊在門的正上方、不重疊、共用一個尖角")
         end
     end
     G = scene(function(v)

@@ -83,22 +83,19 @@ local function draw(layer, m, a, half, left, top)
     local n, style, dx, dy = layer.playerNum, STYLE[m.kind], m.dx, m.dy
     local k, long, wide = half / 14, 9, 9
     if m.far then long, wide = 17, 12 end
-    local box = half / math.max(math.abs(dx), math.abs(dy)) -- 方牌的中心沿尖角方向到邊
-    local edge = style.round and half or box
-    local reach = edge + long * k -- 尖角的尖到牌子中心
-    local under, b = 0, m.below -- 同一個位置已經有幾張牌子（門的）：這張疊在它們後面，共用一個尖角
+    local under, b = 0, m.below -- 同一個位置已經有幾張牌子（門的）：這張疊在它們正上方，共用一個尖角
     while b do
         if b.from <= M.clock then under = under + 1 end
         b = b.below
     end
-    local stacked = under > 0
-    if stacked then reach = box * (1 + 2 * under) + (long + 2 * under) * k end
+    local edge = style.round and under == 0 and half or half / math.max(math.abs(dx), math.abs(dy)) -- 牌子中心沿尖角方向到邊
+    local reach = edge + long * k -- 尖角的尖到牌子中心
     local cx = math.floor(isoToScreenX(n, m.tx, m.ty, m.tz) - left - dx * reach + 0.5) -- 整個畫面的座標換成自己那一格的
-    local cy = math.floor(isoToScreenY(n, m.tx, m.ty, m.tz) - top - dy * reach + 0.5)
-    if not stacked then wedge(cx, cy, dx, dy, edge - 3 * k, edge + long * k, wide * k, DARK, a) end
+    local cy = math.floor(isoToScreenY(n, m.tx, m.ty, m.tz) - top - dy * reach - under * 2 * (half + k) + 0.5)
+    if under == 0 then wedge(cx, cy, dx, dy, edge - 3 * k, edge + long * k, wide * k, DARK, a) end
     style.texture = style.texture or M.texture(style.icon)
     layer:drawTextureScaled(style.texture, cx - half, cy - half, half * 2, half * 2, a, 1, 1, 1)
-    if not stacked then wedge(cx, cy, dx, dy, edge - 3 * k, edge + (long - 4.5) * k, (wide - 3.5) * k, style.color, a) end
+    if under == 0 then wedge(cx, cy, dx, dy, edge - 3 * k, edge + (long - 4.5) * k, (wide - 3.5) * k, style.color, a) end
 end
 
 local Layer = ISUIElement:derive("MinidoracatCarCheckLayer")

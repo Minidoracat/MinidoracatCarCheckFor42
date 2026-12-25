@@ -63,7 +63,7 @@ https://steamcommunity.com/sharedfiles/filedetails/?id=XXXX
 === 🧰 Hiding the Icons
 {{img:menu-en.jpg}}
 [list]
-[*] [b]V menu[/b]: press V in or next to a car and pick "Hide all door and light icons". The entry is there when icons are on screen; while they are hidden it says "Show door and light icons" instead.
+[*] [b]V menu[/b]: press V in a car, or next to one while facing it, and pick "Hide all door and light icons". The entry is there when icons are on screen; while they are hidden it says "Show door and light icons" instead.
 [*] [b]Coming back[/b]: icons return when you next get out of a car. To stop that, turn off "Hidden icons come back when you next get out of a car" in the settings.
 [*] [b]Hotkey[/b]: set your own key in the settings; it also works away from cars. No key is set by default. Single keys only, no combinations with Ctrl, Shift or Alt.
 [*] [b]Away from cars[/b]: the V menu does not open there; use the hotkey above.
@@ -105,7 +105,7 @@ ESC → OPTIONS → MODS → "Car Door & Light Check". Changes take effect when 
 [h3]A door is open but there is no icon. Why?[/h3]
 [list]
 [*] A door that was just opened has to stay open for 3 seconds, because doors also open for a moment whenever someone gets in or out.
-[*] Check whether icons are hidden: press V next to a car; if you see "Show door and light icons", they are.
+[*] Check whether icons are hidden: face a car, press V next to it; if you see "Show door and light icons", they are.
 [*] Check that this kind is turned on in the settings.
 [/list]
 [h3]Do I have to roll up every window?[/h3]
