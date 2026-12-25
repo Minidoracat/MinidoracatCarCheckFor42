@@ -733,7 +733,7 @@ do
         modal = bed(messy, nil, font)
         local wide, lines = 0, 0
         for line in (modal.text .. "\n"):gmatch("(.-)\n") do wide, lines = math.max(wide, #line * 7), lines + 1 end
-        check(modal.width >= wide and modal.yes.y >= 20 + lines * font and modal.yes.y + modal.yes.height <= modal.height, "字高 " .. font .. "：文字和按鈕都在框內、不重疊")
+        check(modal.width >= wide + 30 and modal.yes.y >= 20 + lines * font and modal.yes.y + modal.yes.height <= modal.height, "字高 " .. font .. "：文字和按鈕都在框內、左右各留 15、不重疊")
         same((modal.yes.x + modal.no.x + 100) / 2, modal.width / 2, "字高 " .. font .. "：兩顆按鈕還在正中間")
         check(math.abs(modal.x + modal.width / 2 - 1025) < 1, "字高 " .. font .. "：視窗中心沒跑掉")
     end

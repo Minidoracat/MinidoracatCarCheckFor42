@@ -52,7 +52,8 @@ end
 local function extend(modal, extra)
     local oldW, oldH = modal.width, modal.height
     modal.text = modal.text .. "\n" .. extra
-    local w, h = ISModalDialog.CalcSize(oldW, oldH, modal.text)
+    local w, h = ISModalDialog.CalcSize(oldW - 20, oldH, modal.text)
+    w = w + 20 -- CalcSize 左右各只留 5，字會貼著框
     h = h + math.max(0, modal.yes.height - 25) -- CalcSize 當按鈕高 25，字級大時不只
     local x, y, shift = modal.x - (w - oldW) / 2, modal.y - (h - oldH) / 2, (w - oldW) / 2
     modal:setWidth(w)
