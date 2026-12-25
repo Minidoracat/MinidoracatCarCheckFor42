@@ -1,31 +1,37 @@
 [b]See at a glance which car door or window you left open, and get a reminder when you leave the lights on.[/b]
 
-{{img:XXXX.gif}}
-[i]XXXX (what this clip shows)[/i]
+{{img:door-icons.gif}}
+[i]Icons pop up on every door and window left open, and go away when you close it.[/i]
 
-Required: XXXX | Single player and multiplayer | Can be added or removed mid-save
+Required: no other mods | Single player and multiplayer | Can be added or removed mid-save
 
 [h2]✨ Highlights[/h2]
-[h3]XXXX[/h3]
-XXXX
+[h3]Walk up and see which door is open[/h3]
+A door left open or missing, a window rolled down or without glass, an open trunk: each has its own icon, and the tip points at that door. The side hidden behind the car is covered too: its icon sits on the roof and points that way.
 
-[h3]XXXX[/h3]
-XXXX
+[h3]A reminder when you leave the lights on[/h3]
+Get out with the engine off and the lights still on, and a line pops up over your head, with an icon on the front of the car. Only for cars you have sat in or have the key to.
 
-[h3]XXXX[/h3]
-XXXX
+[h3]One last check before you sleep in a car[/h3]
+The window that asks if you want to sleep also lists what is still open. The door next to you comes first: if it is open, or its window is down or has no glass, zombies can bite you.
 
 [h2]🚀 Getting started[/h2]
 [olist]
-[*] [b]XXXX:[/b]XXXX
+[*] [b]Just subscribe:[/b] walk up to a parked car and icons appear where something is open; they fade after 5 seconds
+[*] [b]Hide them for now:[/b] press V in or next to a car and pick "Hide all door and light icons"; they come back when you next get out of a car
+[*] [b]Settings:[/b] ESC → OPTIONS → MODS → "Car Door & Light Check". Every part can be turned off, and you can set how close you need to be; press APPLY when done
 [/olist]
 
 [h2]❓ Common questions[/h2]
-[b]XXXX?[/b]XXXX
+[b]Does it work on multiplayer servers?[/b] Yes, the server has to have it in its mod list. Icons, hiding and settings only affect your own screen.
+[b]Do the icons get in the way while driving?[/b] No. They are all put away while the car moves and come back 2 seconds after it stops.
+[b]I just got out and the door is open. Why is there no icon yet?[/b] Doors open for a moment whenever you get in or out, so one has to stay open for 3 seconds to count as forgotten.
+[b]My friend left the lights on. Why was I not told?[/b] The light reminder is only for cars you have sat in or have the key to. Doors and windows are shown on every parked car.
+[b]Does it close doors for me?[/b] No, it only reminds you. You close the doors and switch off the lights yourself.
 
 [h2]➕ Also included[/h2]
-XXXX; XXXX.
-📖 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=XXXX]Full guide: XXXX[/url]
+An optional sound for the light reminder; a hotkey of your choice to hide the icons; no icons through walls; cargo doors on vans and trucks are marked too.
+📖 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=XXXX]Full guide: what each icon means, settings, known limits[/url]
 
 [h2]📦 Optional mods and languages[/h2]
 Languages: 繁體中文, 简体中文, English, 日本語, 한국어, Русский, Español, Português, Türkçe, Français, Polski, Deutsch (please report any translation issues)

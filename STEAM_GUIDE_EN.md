@@ -1,32 +1,116 @@
 <!-- Steam 指南稿源（英文）：MOD 的完整說明以本指南為準，簡介只放摘要。格式、版面與同步方式見 pz-family-docs/release.md「完整說明：Steam 指南」 -->
-<!-- 標題：📖 Minidoracat Car Door & Light Check Mod Guide: XXXX -->
-<!-- 摘要：See at a glance which car door or window you left open, and get a reminder when you leave the lights on. XXXX -->
+<!-- 標題：📖 Minidoracat Car Door & Light Check Mod Guide: Icons and Settings -->
+<!-- 摘要：Illustrated guide to the Car Door & Light Check mod: what each icon means, when icons show, the reminders for lights and before sleeping, how to hide icons, settings and known limits. -->
 === 🚀 Quick Start
 [b]繁體中文版：[/b][url=XXXX]Minidoracat Car Door & Light Check 完整說明[/url]
 
 The mod (Steam Workshop):
 https://steamcommunity.com/sharedfiles/filedetails/?id=XXXX
-[olist]
-[*] [b]XXXX[/b]: XXXX
-[/olist]
-=== 🧰 XXXX (one chapter per feature)
-{{img:01-XXXX-en.jpg}}
 [list]
-[*] [b]XXXX[/b]: XXXX
+[*] [b]Requires[/b]: the current stable Build 42. No other mods.
+[*] [b]Multiplayer[/b]: the server has to have this mod in its mod list. Icons, hiding and settings only affect your own screen.
+[*] [b]Saves[/b]: nothing is written to your save. Add or remove it at any time.
 [/list]
-=== ⚙️ Sandbox Options and Defaults
+{{img:door-icons.gif}}
+[i]Icons pop up on every door and window left open, and go away when you close it.[/i]
+[olist]
+[*] [b]Walk up to a parked car[/b]: icons appear where something is open, and the tip points at that door.
+[*] [b]Close it[/b]: shut the door or roll up the window and the icon goes away.
+[*] [b]Not now[/b]: press V in or next to a car and pick "Hide all door and light icons".
+[/olist]
+=== 🧰 What the Icons Mean
+{{img:icons-en.jpg}}
 [table]
-[tr][th]Option[/th][th]Default[/th][/tr]
-[tr][td]XXXX[/td][td]XXXX[/td][/tr]
+[tr][th]Icon[/th][th]Meaning[/th][/tr]
+[tr][td]Red square with a door[/td][td]A door next to a seat is open, or missing altogether[/td][/tr]
+[tr][td]Yellow circle, window with a down arrow[/td][td]A window is rolled down[/td][/tr]
+[tr][td]Yellow circle, cracked window[/td][td]A window has no glass (smashed or removed)[/td][/tr]
+[tr][td]Yellow square with a door[/td][td]The trunk or a cargo door is open[/td][/tr]
+[tr][td]Blue square with a headlight[/td][td]The lights were left on[/td][/tr]
+[/table]
+[h3]Where to look[/h3]
+[list]
+[*] [b]The tip[/b]: points at the door or window that is open.
+[*] [b]An icon on the roof[/b]: that door is on the side hidden behind the car; the tip points that way.
+[*] [b]Two icons joined together[/b]: the door is open, and its window is also down or without glass.
+[/list]
+[h3]When icons show[/h3]
+[list]
+[*] [b]Distance[/b]: within 6 tiles of that door, fading out over the last tile. You can change the distance in the settings.
+[*] [b]Fading[/b]: icons fade after 5 seconds but stay on screen. Walk away for 2 seconds or more and they are clear again when you come back.
+[*] [b]Getting in and out[/b]: on the car you just used, a door has to stay open for 3 seconds to count as forgotten.
+[*] [b]Driving[/b]: all icons are put away while your car moves and come back 2 seconds after it stops.
+[*] [b]Never shown[/b]: through walls, on other floors, on cars that are moving, or while you sleep.
+[/list]
+=== 🧰 Lights Left On
+{{img:lamp-en.jpg}}
+[i]Out of the car with the engine off and the lights on: a line over your head and an icon on the front of the car.[/i]
+[list]
+[*] [b]Said once each time you get out[/b]: the icon on the car stays until the lights are off.
+[*] [b]Which cars[/b]: cars you have sat in since you joined the game, or cars whose key is on you, in your bag or on your key ring.
+[*] [b]Not reported[/b]: while the engine runs, while a car alarm flashes the lights, or while someone is still in the driver's seat.
+[*] [b]Sound[/b]: you can add one in the settings. It is off by default.
+[*] [b]Turning them off[/b]: get in the driver's seat, press V and pick "Turn Headlights off".
+[/list]
+=== 🧰 Before You Sleep in a Car
+{{img:sleep-en.jpg}}
+[i]Press V and pick "Sleep": the window that asks if you are sure also lists what is still open.[/i]
+[list]
+[*] [b]The door next to you[/b]: comes first and says that zombies can bite you. Which door that is depends on your seat.
+[*] [b]Other doors, windows and lights[/b]: one line each.
+[*] [b]The trunk[/b]: not listed. Zombies cannot reach a seat from there.
+[/list]
+=== 🧰 Hiding the Icons
+{{img:menu-en.jpg}}
+[list]
+[*] [b]V menu[/b]: press V in or next to a car and pick "Hide all door and light icons". The entry is there when icons are on screen; while they are hidden it says "Show door and light icons" instead.
+[*] [b]Coming back[/b]: icons return when you next get out of a car. To stop that, turn off "Hidden icons come back when you next get out of a car" in the settings.
+[*] [b]Hotkey[/b]: set your own key in the settings; it also works away from cars. No key is set by default.
+[*] [b]V away from cars[/b]: this is the game's own "hide the whole interface". The icons go with it; press V again to bring everything back.
+[*] [b]Icons only[/b]: the line about the lights and the reminder before sleeping still work.
+[/list]
+=== ⚙️ Settings
+ESC → OPTIONS → MODS → "Car Door & Light Check". Changes take effect when you press APPLY, no restart needed.
+{{img:options-en.jpg}}
+[table]
+[tr][th]Option[/th][th]Default[/th][th]Notes[/th][/tr]
+[tr][td]Doors left open: show icons[/td][td]On[/td][td]Doors next to seats, the trunk and cargo doors[/td][/tr]
+[tr][td]Windows down or without glass: show icons[/td][td]On[/td][td]Windows next to seats[/td][/tr]
+[tr][td]Lights left on: remind me[/td][td]On[/td][td]The line when you get out and the icon on the car[/td][/tr]
+[tr][td]Lights left on: play a sound too[/td][td]Off[/td][td]Plays together with the line[/td][/tr]
+[tr][td]Before sleeping in a car: list what is still open[/td][td]On[/td][td]The window that asks if you want to sleep[/td][/tr]
+[tr][td]Show icons within (tiles from the door)[/td][td]6[/td][td]3 to 12[/td][/tr]
+[tr][td]Hidden icons come back when you next get out of a car[/td][td]On[/td][td]When off, bring them back yourself from the V menu or with the hotkey[/td][/tr]
+[tr][td]Hide / show door and light icons[/td][td]Not set[/td][td]Hotkey[/td][/tr]
 [/table]
 === ⚠️ Known Limits
 [list]
-[*] [b]XXXX[/b]: XXXX
+[*] [b]It only reminds you[/b]: you close doors and windows and switch off lights yourself.
+[*] [b]Lights after rejoining[/b]: the mod forgets which cars you have sat in. Sit in the car again or carry its key; the same goes for hotwired cars and cars with the key left inside.
+[*] [b]A teammate using a door right as you walk up[/b]: its icon may flash for a moment.
+[*] [b]The hood[/b]: is not checked.
 [/list]
 === ❓ FAQ
-[h3]XXXX?[/h3]
+[h3]The icons are in my way. What can I do?[/h3]
 [list]
-[*] XXXX
+[*] Press V and hide them for now; they come back when you next get out of a car.
+[*] For fewer icons in general, lower the distance in the settings or turn off just one kind.
+[/list]
+[h3]My friend left the lights on. Why was I not told?[/h3]
+[list]
+[*] The light reminder is only for cars you have sat in or have the key to.
+[*] Doors and windows are shown on every parked car.
+[/list]
+[h3]A door is open but there is no icon. Why?[/h3]
+[list]
+[*] On the car you just got in or out of, it has to stay open for 3 seconds.
+[*] Check whether icons are hidden: press V next to a car; if you see "Show door and light icons", they are.
+[*] Check that this kind is turned on in the settings.
+[/list]
+[h3]Do I have to roll up every window?[/h3]
+[list]
+[*] While you sit in the car, zombies can bite you through the window next to you if it is down or has no glass.
+[*] With nobody inside it does not matter; do as you like.
 [/list]
 === 💬 Feedback
 [list]
@@ -34,7 +118,8 @@ https://steamcommunity.com/sharedfiles/filedetails/?id=XXXX
 [*] [b][url=https://discord.gg/Gur2V67]Discord[/url][/b]: please include
 [list]
 [*] Game mode (single player or multiplayer)
-[*] What happened and the steps
+[*] Which car and which door
+[*] What happened and the steps; a screenshot helps
 [*] Error messages, if any
 [/list]
 [/list]
