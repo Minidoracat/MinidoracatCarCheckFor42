@@ -65,7 +65,7 @@ https://steamcommunity.com/sharedfiles/filedetails/?id=XXXX
 [list]
 [*] [b]V menu[/b]: press V in a car, or next to one while facing it, and pick "Hide all door and light icons". The entry is there when icons are on screen; while they are hidden it says "Show door and light icons" instead.
 [*] [b]Coming back[/b]: icons return when you next get out of a car. To stop that, turn off "Hidden icons come back when you next get out of a car" in the settings.
-[*] [b]Hotkey[/b]: set your own key in the settings; it also works away from cars. No key is set by default. Single keys only, no combinations with Ctrl, Shift or Alt.
+[*] [b]Hotkey[/b]: set your own key in the settings; it also works away from cars. No key is set by default. Single keys only, no combinations with Ctrl, Shift or Alt. The game already uses every letter key, so F7, F8 or F9 are good picks.
 [*] [b]Away from cars[/b]: the V menu does not open there; use the hotkey above.
 [*] [b]Hiding the whole interface[/b]: the icons go with it when you use the game's own "Toggle UI" (no key by default); press it again to bring everything back.
 [*] [b]Icons only[/b]: the line about the lights and the reminder before sleeping still work.
