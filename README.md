@@ -11,8 +11,9 @@ Project Zomboid Build 42 MOD。
 - 熄火下車後車燈還亮著，頭上飄一行字，車頭也有圖示；只提醒坐過、或身上有鑰匙的車
 - 在車上睡覺前，確認視窗多列出還沒關好的地方，自己旁邊那扇排最前面
 - 車在開的時候全部收起來，停穩 2 秒才回來
-- 車輛環狀選單（V）可以先把圖示藏起來，下次下車自動恢復；也能自己設快捷鍵
-- 每一項在「選項 → 模組」都能關，顯示距離可調 3 到 12 格
+- 車輛環狀選單（V）或對車按右鍵，可以先把圖示藏起來，下次下車自動恢復；也能自己設快捷鍵
+- 兩個選單裡都有「設定」，點了直接打開「選項 → 模組」的設定頁，關掉就回到遊戲
+- 每一項都能關，也可以只提醒自己的車；顯示距離、圖示大小、變淡程度都能調
 - 圖示與設定只影響自己的畫面，不寫存檔；多人時由伺服器加進 MOD 清單
 
 ## 安裝
@@ -28,7 +29,7 @@ Project Zomboid Build 42 MOD。
 
 ### 重做圖示
 
-`scripts/make_icons.py` 產生 `42/media/ui/MinidoracatCarCheck/` 的七張圖（需要 Pillow，用 `uv run scripts/make_icons.py` 執行）。牌子的底色和 `Icons.lua` 的尖角同色，改了要兩邊一起改。
+`scripts/make_icons.py` 產生 `42/media/ui/MinidoracatCarCheck/` 的八張圖（需要 Pillow，用 `uv run scripts/make_icons.py` 執行）。牌子的底色和 `Icons.lua` 的尖角同色，改了要兩邊一起改。
 
 ## 版本
 

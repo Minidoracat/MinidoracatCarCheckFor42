@@ -16,7 +16,7 @@ https://steamcommunity.com/sharedfiles/filedetails/?id=XXXX
 [olist]
 [*] [b]Walk up to a parked car[/b]: icons appear where something is open, and the tip points at that door.
 [*] [b]Close it[/b]: shut the door or roll up the window and the icon goes away.
-[*] [b]Not now[/b]: press V in or next to a car and pick "Hide all door and light icons".
+[*] [b]Not now[/b]: press V in or next to a car and pick "Car Door & Light Check" → "Hide all door and light icons".
 [/olist]
 === 🧰 What the Icons Mean
 {{img:icons-en.jpg}}
@@ -37,7 +37,7 @@ https://steamcommunity.com/sharedfiles/filedetails/?id=XXXX
 [h3]When icons show[/h3]
 [list]
 [*] [b]Distance[/b]: within 6 tiles of that door, fading out over the last tile. You can change the distance in the settings.
-[*] [b]Fading[/b]: icons fade after 5 seconds but stay on screen. Walk away for 2 seconds or more and they are clear again when you come back.
+[*] [b]Fading[/b]: icons fade after 5 seconds. Walk away for 2 seconds or more and they are clear again when you come back. How far they fade, or whether they disappear, is up to you in the settings.
 [*] [b]Doors that were just opened[/b]: by you getting in or out, or by a teammate, have to stay open for 3 seconds to count as forgotten. A door that has been open for a while shows as soon as you walk up.
 [*] [b]Driving[/b]: all icons are put away while your car moves and come back 2 seconds after it stops.
 [*] [b]Never shown[/b]: through walls, on other floors, on cars that are moving, or while you sleep.
@@ -63,25 +63,33 @@ https://steamcommunity.com/sharedfiles/filedetails/?id=XXXX
 === 🧰 Hiding the Icons
 {{img:menu-en.jpg}}
 [list]
-[*] [b]V menu[/b]: press V in a car, or next to one while facing it, and pick "Hide all door and light icons". The entry is there when icons are on screen; while they are hidden it says "Show door and light icons" instead.
-[*] [b]Coming back[/b]: icons return when you next get out of a car. To stop that, turn off "Hidden icons come back when you next get out of a car" in the settings.
+[*] [b]V menu[/b]: press V in a car, or next to one while facing it, and pick "Car Door & Light Check" → "Hide all door and light icons". The "Car Door & Light Check" entry is only there when icons are showing nearby; while they are hidden, it has "Show door and light icons" inside instead.
+[*] [b]Right-click a car[/b]: "Car Door & Light Check" is there too, with the same switch. Burnt-out and smashed wrecks do not have it, and neither does the car you are sitting in; use the V menu there.
+[*] [b]Coming back[/b]: icons return when you next get out of a car. To stop that, turn off "Bring icons back when I get out of a car" in the settings.
 [*] [b]Hotkey[/b]: set your own key in the settings; it also works away from cars. No key is set by default. Single keys only, no combinations with Ctrl, Shift or Alt. The game already uses every letter key, so F7, F8 or F9 are good picks.
-[*] [b]Away from cars[/b]: the V menu does not open there; use the hotkey above.
+[*] [b]Away from cars[/b]: the V menu does not open there; right-click a car or use the hotkey.
 [*] [b]Hiding the whole interface[/b]: the icons go with it when you use the game's own "Toggle UI" (no key by default); press it again to bring everything back.
 [*] [b]Icons only[/b]: the line about the lights and the reminder before sleeping still work.
 [/list]
 === ⚙️ Settings
-ESC → OPTIONS → MODS → "Car Door & Light Check". Changes take effect when you press APPLY, no restart needed.
+[list]
+[*] [b]Quickest way[/b]: press V or right-click a car and pick "Car Door & Light Check" → "Settings". It opens the page below, and closing it takes you straight back to the game.
+[*] [b]From the menu[/b]: ESC → OPTIONS → MODS → "Car Door & Light Check".
+[*] [b]Taking effect[/b]: changes take effect when you press APPLY, no restart needed.
+[/list]
 {{img:options-en.jpg}}
 [table]
 [tr][th]Option[/th][th]Default[/th][th]Notes[/th][/tr]
 [tr][td]Doors left open: show icons[/td][td]On[/td][td]Doors next to seats, the trunk and cargo doors[/td][/tr]
 [tr][td]Windows down or without glass: show icons[/td][td]On[/td][td]Windows in doors, and rear side windows on cars that have no rear doors[/td][/tr]
+[tr][td]Doors and windows: only my cars[/td][td]Off[/td][td]When on, only marks cars you have been in since you entered the game, or whose key you carry[/td][/tr]
 [tr][td]Lights left on: remind me[/td][td]On[/td][td]The line when you get out and the icon on the car[/td][/tr]
 [tr][td]Lights left on: play a sound too[/td][td]Off[/td][td]Plays together with the line[/td][/tr]
 [tr][td]Before sleeping in a car: list what is still open[/td][td]On[/td][td]The window that asks if you want to sleep[/td][/tr]
 [tr][td]Show icons within (tiles from the door)[/td][td]6[/td][td]3 to 12[/td][/tr]
-[tr][td]Hidden icons come back when you next get out of a car[/td][td]On[/td][td]When off, bring them back yourself from the V menu or with the hotkey[/td][/tr]
+[tr][td]Icon size (100 = normal)[/td][td]100[/td][td]70 to 150[/td][/tr]
+[tr][td]Icon opacity after 5 seconds[/td][td]40[/td][td]0 to 100. At 0 they disappear, at 100 they never fade[/td][/tr]
+[tr][td]Bring icons back when I get out of a car[/td][td]On[/td][td]When off, bring them back yourself from the V menu, by right-clicking a car, or with the hotkey[/td][/tr]
 [tr][td]Hide / show door and light icons[/td][td]Not set[/td][td]Hotkey[/td][/tr]
 [/table]
 === ⚠️ Known Limits
@@ -94,19 +102,19 @@ ESC → OPTIONS → MODS → "Car Door & Light Check". Changes take effect when 
 === ❓ FAQ
 [h3]The icons are in my way. What can I do?[/h3]
 [list]
-[*] Press V in or next to a car and hide them for now; they come back when you next get out of a car.
-[*] For fewer icons in general, lower the distance in the settings or turn off just one kind.
+[*] Hide them for now: press V or right-click a car and pick "Car Door & Light Check" → "Hide all door and light icons". They come back when you next get out of a car.
+[*] For less of them in general: in the settings, lower the distance or the icon size, let them disappear after 5 seconds, or mark only your own cars.
 [/list]
 [h3]My friend left the lights on. Why was I not told?[/h3]
 [list]
 [*] The light reminder is only for cars you have sat in or have the key to.
-[*] Doors and windows are shown on every parked car.
+[*] Doors and windows are shown on every parked car, unless you turn on "Doors and windows: only my cars" in the settings.
 [/list]
 [h3]A door is open but there is no icon. Why?[/h3]
 [list]
 [*] A door that was just opened has to stay open for 3 seconds, because doors also open for a moment whenever someone gets in or out.
-[*] Check whether icons are hidden: face a car, press V next to it; if you see "Show door and light icons", they are.
-[*] Check that this kind is turned on in the settings.
+[*] Check whether icons are hidden: right-click a car → "Car Door & Light Check"; if you see "Show door and light icons" there, they are.
+[*] Check the settings: this kind may be turned off, or "Doors and windows: only my cars" turned on.
 [/list]
 [h3]Does it work with vehicle mods?[/h3]
 [list]

@@ -18,20 +18,20 @@ The window that asks if you want to sleep also lists what is still open. The doo
 [h2]🚀 Getting started[/h2]
 [olist]
 [*] [b]Subscribe and enable it:[/b] walk up to a parked car and icons appear where something is open; they fade after 5 seconds
-[*] [b]Hide them for now:[/b] press V in or next to a car and pick "Hide all door and light icons"; they come back when you next get out of a car
-[*] [b]Settings:[/b] ESC → OPTIONS → MODS → "Car Door & Light Check". Every part can be turned off, and you can set how close you need to be; press APPLY when done
+[*] [b]Hide them for now:[/b] press V in or next to a car and pick "Car Door & Light Check" → "Hide all door and light icons"; they come back when you next get out of a car
+[*] [b]Settings:[/b] pick "Settings" in the same menu, or right-click a car (ESC → OPTIONS → MODS works too). Every part can be turned off, and you can set how close you need to be and how big the icons are; press APPLY when done
 [/olist]
 
 [h2]❓ Common questions[/h2]
 [b]Does it work on multiplayer servers?[/b] Yes, the server has to have it in its mod list. Icons, hiding and settings only affect your own screen.
 [b]Do the icons get in the way while driving?[/b] No. They are all put away while the car moves and come back 2 seconds after it stops.
 [b]I just got out and the door is open. Why is there no icon yet?[/b] Doors open for a moment whenever you get in or out, so one has to stay open for 3 seconds to count as forgotten.
-[b]My friend left the lights on. Why was I not told?[/b] The light reminder is only for cars you have sat in or have the key to. Doors and windows are shown on every parked car.
+[b]My friend left the lights on. Why was I not told?[/b] The light reminder is only for cars you have sat in or have the key to. Doors and windows are shown on every parked car, or only on yours if you set it that way.
 [b]Does it work with vehicle mods?[/b] Yes, it goes by each vehicle's own doors and windows. Mods that animate the doors are fine alongside it too.
 [b]Does it close doors for me?[/b] No, it only reminds you. You close the doors and switch off the lights yourself.
 
 [h2]➕ Also included[/h2]
-An optional sound for the light reminder; a hotkey of your choice to hide the icons; no icons through walls; cargo doors on vans and trucks are marked too.
+An optional sound for the light reminder; a hotkey of your choice to hide the icons; how far they fade, or whether they disappear after a while, is up to you; no icons through walls; cargo doors on vans and trucks are marked too.
 📖 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=XXXX]Full guide: what each icon means, settings, known limits[/url]
 
 [h2]📦 Optional mods and languages[/h2]
