@@ -94,15 +94,15 @@ local function track(st, v)
 end
 
 local function inspect(n, st, v, marks, range)
-    local list = track(st, v)
-    if #list == 0 or M.option("mine") and not mine(st, v) then return end
+    local list, onlyMine = track(st, v), M.option("mine")
+    if #list == 0 or onlyMine and not mine(st, v) then return end
     local now, z, own = M.clock, v:getZ(), {}
     local px, py, seen = st.p:getX(), st.p:getY(), couldSee(n, v:getX(), v:getY(), z)
     for _, f in ipairs(list) do
         local e, m = f.since, M.option(SWITCH[f.kind]) and M.place(v, f)
         if m and (seen or couldSee(n, m.x, m.y, z)) then
             local dx, dy = m.x - px, m.y - py
-            if dx * dx + dy * dy < range * range and (f.kind ~= "lamp" or mine(st, v)) then
+            if dx * dx + dy * dy < range * range and (f.kind ~= "lamp" or onlyMine or mine(st, v)) then
                 if not e.near or now - e.near > KEEP then e.from = math.max(now, e.after) end
                 e.near, m.from = now, e.from
                 if m.from <= now then -- 還在等的、已經消失的不畫，也不佔別張的位置

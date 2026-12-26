@@ -4,12 +4,15 @@ require "MinidoracatCarCheck/Watch"
 local M = MinidoracatCarCheck
 
 -- 點了轉盤的一格，等原版真的把它收掉（下一次更新）才做下一步。
--- 太早的話，原版以為它還開著；手把放開方向鍵時同一刻還會送兩次，會連下一層一起選掉
-local function after(menu, fn, arg)
+-- 太早的話，原版以為它還開著；手把放開方向鍵時同一刻還會送兩次，會連下一層一起選掉。
+-- 等的時候轉盤被別的選單拿去用，或人死了，就不做
+local function after(menu, fn, p)
+    local slices = menu.slices
     local function run()
-        if menu:isReallyVisible() then return end
+        local same = menu.slices == slices
+        if same and menu:isReallyVisible() then return end
         Events.OnTickEvenPaused.Remove(run)
-        fn(arg)
+        if same and not p:isDead() then fn(p) end
     end
     Events.OnTickEvenPaused.Add(run)
 end
@@ -26,7 +29,7 @@ local function second(p)
         if M.option("reopen") then text = text .. "\n" .. M.text("hide_until") end
         menu:addSlice(text, M.texture("hide"), M.toggle, p)
     end
-    menu:addSlice(M.text("settings"), M.texture("settings"), after, menu, M.openSettings, n)
+    menu:addSlice(M.text("settings"), M.texture("settings"), after, menu, M.openSettings, p)
     menu:addSlice(getText("UI_btn_back"), getTexture("media/ui/emotes/back.png"), after, menu, ISVehicleMenu.showRadialMenu, p)
     menu:addToUIManager()
     if JoypadState.players[n + 1] then
@@ -54,9 +57,9 @@ function ISVehicleMenu.FillMenuOutsideVehicle(n, context, vehicle, test)
     local name = vehicle:getScript():getName()
     if test or string.match(name, "Burnt") or string.match(name, "Smashed") then return result end
     local text = string.gsub(M.text(M.hiding(n) and "show" or "hide"), "\n", " ") -- 選單的一列只能一行，有些語言的字含換行
-    local sub = ISContextMenu:getNew(context)
-    sub:addOption(text, getSpecificPlayer(n), M.toggle)
-    sub:addOption(M.text("settings"), n, M.openSettings)
+    local p, sub = getSpecificPlayer(n), ISContextMenu:getNew(context)
+    sub:addOption(text, p, M.toggle)
+    sub:addOption(M.text("settings"), p, M.openSettings)
     context:addSubMenu(context:addOption(M.text("Title"), nil, nil), sub)
     return result
 end

@@ -215,6 +215,7 @@ local function boot(opt)
     env.JoypadState = { players = pads }
     env.setJoypadFocus = function(n, ui) if pads[n + 1] then pads[n + 1].focus = ui end end
     env.getPlayerRadialMenu = function(n)
+        if G.players[n].dead then return nil end -- 人一死，原版就把他的介面整組收掉
         G.menus[n] = G.menus[n] or { slices = {}, visible = true, shown = false, added = false, isEmpty = function(s) return #s.slices == 0 end, clear = function(s) s.slices = {} end,
             isReallyVisible = function(s) return s.visible and s.shown end, undisplay = function(s) s.added = false; env.setJoypadFocus(n, nil) end, addToUIManager = function(s) s.added = true end,
             addSlice = function(s, t, icon, ...) assert(icon, "這一格沒有圖"); s.slices[#s.slices + 1] = { text = t, command = { ... } } end }
@@ -264,10 +265,14 @@ local function boot(opt)
     local screen, page = { optionsOption = {} }, {}
     env.KeybindId = { MAIN_MENU = "Main Menu" }
     env.MainOptions = { close = function(s) s.visible = false end }
+    G.MainOptions = env.MainOptions
     G.main, screen.isVisible = screen, function() return G.menuOpen end
     screen.mainOptions = setmetatable(page, { __index = env.MainOptions })
     page.tabs = { activateView = function(_, name) G.tab = name end }
-    env.MainScreen = { instance = screen, onMenuItemMouseDownMainMenu = function(item) assert(item == screen.optionsOption and G.menuOpen); page.visible, G.tab = true, "Display" end }
+    env.MainScreen = { instance = screen, onMenuItemMouseDownMainMenu = function(item) -- 每次打開都從存好的值重填，改到一半的就沒了
+        assert(item == screen.optionsOption and G.menuOpen)
+        page.visible, G.tab, G.filled = true, "Display", (G.filled or 0) + 1
+    end }
     env.ToggleEscapeMenu = function(key)
         if G.combo or not (key == G.menuKey and key ~= 0 or G.menuKey == 0 and key == 1) then return end
         if G.drag then G.drag = false; return end
@@ -282,8 +287,15 @@ local function boot(opt)
             end
         end
         if not G.menuOpen and page.onReturnToGame then page:onReturnToGame() end
-        for _, d in pairs(pads) do
-            if G.menuOpen then d.saved = d.focus else d.focus, d.inMainMenu = d.saved, false end
+        local freed = false
+        for i = 1, 4 do
+            local d = pads[i]
+            if d and G.menuOpen then
+                d.saved = d.focus
+            elseif d then
+                d.focus = d.saved
+                if d.inMainMenu and not freed then d.inMainMenu, freed = false, true end -- 原版只收回第一支
+            end
         end
     end
     function G.screen() -- 玩家現在看到哪一頁
@@ -312,12 +324,20 @@ local function boot(opt)
     end
     env.PZAPI = { ModOptions = { create = function(_, _, name)
         assert(TEXT[name])
-        G.page = { addTickBox = option, addSlider = function(s, id, name2, low, high, _, value) assert(low <= value and value <= high); return option(s, id, name2, value, name2) end,
-            addKeyBind = function(s, id, name2, value, tip) assert(not TEXT[name2], "綁鍵的名稱要先翻好"); return option(s, id, tip, value, tip) end,
-            addTitle = function(_, name2) assert(TEXT[name2], "小標題少了翻譯") end }
+        G.layout, G.limits = {}, {}
+        local function put(s) G.layout[#G.layout + 1] = s end
+        G.page = { addTickBox = function(s, id, ...) put(id); return option(s, id, ...) end,
+            addSlider = function(s, id, name2, low, high, step, value)
+                assert(low <= value and value <= high)
+                put(id)
+                G.limits[#G.limits + 1] = id .. " " .. low .. "-" .. high .. "/" .. step
+                return option(s, id, name2, value, name2)
+            end,
+            addKeyBind = function(s, id, name2, value, tip) assert(not TEXT[name2], "綁鍵的名稱要先翻好"); put(id); return option(s, id, tip, value, tip) end,
+            addTitle = function(_, name2) put("【" .. assert(TEXT[name2], "小標題少了翻譯") .. "】") end }
         return G.page
     end } }
-    env.MinidoracatUI = opt.ui
+    if opt.early then opt.early(env) end -- 比我們早載入的 MOD
     for id, v in pairs(opt.options or {}) do G.preset = G.preset or {}; G.preset[id] = v end
 
     -- ------------------------------------------------------------ 載入與操作
@@ -330,6 +350,7 @@ local function boot(opt)
     for _, f in ipairs({ "Faults", "Icons", "Menus", "Options", "Watch" }) do env.require("MinidoracatCarCheck/" .. f) end -- 遊戲照字母順序載入
     for id, v in pairs(G.preset or {}) do assert(options[id], id).value = v end
     G.options, G.menu = options, Menu
+    env.MinidoracatUI = opt.ui -- 沒有寫 require=，框架可能排在我們後面才載入
     fire("OnGameBoot")
 
     function G.frame() -- 一個畫面：先更新介面，再發事件；暫停時沒有 OnTick
@@ -373,19 +394,23 @@ local function boot(opt)
         G.frame()
         return wheel(n)
     end
-    function G.pick(want, n) -- 用滑鼠點轉盤上的一格，回傳接著看到的轉盤
+    function G.click(want, n) -- 用滑鼠點轉盤上的一格。同一個畫面裡，轉盤還沒真的收掉
         local menu = env.getPlayerRadialMenu(n or 0)
         assert(menu:isReallyVisible(), "轉盤沒開著")
         for _, s in ipairs(menu.slices) do
             if s.text:find(want, 1, true) == 1 then
                 choose(menu, s)
-                fire("OnTickEvenPaused") -- 同一個畫面裡，轉盤還沒真的收掉
-                G.frame()
-                G.frame()
-                return wheel(n)
+                fire("OnTickEvenPaused")
+                return menu
             end
         end
         error("選單上沒有：" .. want)
+    end
+    function G.pick(want, n) -- 點一格，回傳接著看到的轉盤
+        G.click(want, n)
+        G.frame()
+        G.frame()
+        return wheel(n)
     end
     function G.deep(want, n) -- 按 V、點進第二層、再點一格
         G.v(n)
@@ -557,6 +582,9 @@ do
     v.lit(true)
     G.run(3500)
     same(G.see(), "broken lamp open", "自己的車亮著燈照樣標")
+    G.keyChecks = 0
+    G.run(150)
+    same(G.keyChecks, 1, "看一次附近的車，只翻一遍背包找鑰匙")
     G, v, p = scene(strange, { options = { mine = true } })
     G.enter(p, v)
     G.run(300)
@@ -1000,6 +1028,11 @@ do
     local paused = G.screen()
     G.esc()
     check(paused == "暫停選單" and G.screen() == "遊戲", "（對照）平常的 ESC 開、關")
+    G.esc()
+    G.usual()
+    G.esc()
+    G.esc()
+    same(G.screen(), "選項：Display", "平常從 ESC 進選項，按 ESC 離開：照原版，下次按 ESC 還在選項頁")
     for _, leave in ipairs({ "back", "esc" }) do
         G = scene(open("DoorFrontRight"))
         G.esc()
@@ -1015,6 +1048,51 @@ do
         same(G.screen(), "暫停選單", "用過我們的入口（" .. (leave == "back" and "按返回" or "按 ESC") .. "離開）之後，平常那條也照舊")
         G.esc()
     end
+    -- 點下去到轉盤真的收掉，中間隔一個畫面
+    G = scene(open("DoorFrontRight"))
+    G.v()
+    G.pick(TITLE)
+    local waiting, taken = #G.events.OnTickEvenPaused, G.click(SET)
+    taken:clear()
+    taken:addSlice("別的選單", "icon", function() end)
+    taken:addToUIManager()
+    G.run(500)
+    taken:undisplay()
+    G.run(500)
+    check(G.screen() == "遊戲" and #G.events.OnTickEvenPaused == waiting, "剛點設定，轉盤就被別的選單拿去用：關掉那個選單後，設定頁不會自己跳出來")
+    for _, want in ipairs({ TITLE, SET, BACK }) do
+        local p
+        G, v, p = scene(open("DoorFrontRight"))
+        G.v()
+        if want ~= TITLE then G.pick(TITLE) end
+        local wheel = G.click(want)
+        p.dead = true
+        G.run(500)
+        check(not wheel.added and G.screen() == "遊戲", "剛點「" .. want .. "」人就死了：不再打開東西，也不出錯")
+    end
+    G = scene(open("DoorFrontRight"))
+    G.v()
+    G.pick(TITLE)
+    G.click(SET)
+    G.esc()
+    G.run(500)
+    same(G.screen(), "暫停選單", "剛點設定就按了 ESC：停在平常的暫停選單")
+    -- 別的 MOD 也包了選項頁的關閉動作
+    local ran = 0
+    G = scene(open("DoorFrontRight"))
+    local ourClose = G.MainOptions.close
+    function G.MainOptions:close() ran = ran + 1; ourClose(self) end
+    for _, leave in ipairs({ "back", "esc" }) do
+        ran = 0
+        G.deep(SET)
+        G[leave]()
+        check(ran == 1 and G.screen() == "遊戲", "比我們晚載入的 MOD 包了關閉動作：" .. (leave == "back" and "按返回" or "按 ESC") .. "離開也會跑到它")
+    end
+    G = scene(open("DoorFrontRight"), { early = function(env) function env.MainOptions:onReturnToGame() self:close() end end })
+    G.deep(SET)
+    G.esc()
+    same(G.screen(), "遊戲", "比我們早載入的 MOD 自己先把選項頁關掉：照樣回到遊戲")
+    G = scene(open("DoorFrontRight"))
     G.combo = true
     G.deep(SET)
     same(G.screen(), "遊戲", "暫停選單的鍵要配 Ctrl 之類：沒反應，也不出錯")
@@ -1062,6 +1140,19 @@ do
     G.flick(0.5, 1)
     G.flick(0.33, 1)
     check(G.screen() == "選項：Mods" and pad.inMainMenu, "第二位玩家用手把打開設定：由他那支操作")
+    G.back()
+    G.right(v, false, 1)
+    G.under(2)
+    check(G.screen() == "選項：Mods" and pad.inMainMenu, "第二位玩家從右鍵選單打開設定：一樣由他那支操作")
+    G.back()
+    local other = G.pad(0)
+    G.filled = 0
+    for n = 0, 1 do G.v(n); G.pick(TITLE, n) end
+    for n = 0, 1 do G.click(SET, n) end
+    G.run(200)
+    check(G.screen() == "選項：Mods" and G.filled == 1 and other.inMainMenu and not pad.inMainMenu, "兩個人同一刻選設定：只有先到的那支操作，後到的不會洗掉他改到一半的")
+    G.back()
+    check(G.screen() == "遊戲" and not other.inMainMenu and not pad.inMainMenu, "離開後兩支手把都回到角色身上")
 end
 
 print("睡在車上")
@@ -1211,6 +1302,41 @@ do
         end end
         check(apart, "MOD 車把後側窗的位置寫成前門那一塊：三張牌互不蓋住、共用一個尖角")
     end
+    do -- 門和它的窗一起沒關好，車子轉一圈：第二張不能蓋住尖角；正上方不空時，挪去離別扇門最遠的一邊
+        local g, w = scene(function(t)
+            open("DoorFrontLeft")(t)
+            open("TrunkDoor")(t)
+            t.part.WindowFrontLeft.window.hp, t.part.WindowRearLeft.window.open = 0, true
+        end)
+        local hidden, moved, worse = 0, 0, 0
+        for deg = 0, 355, 5 do
+            w.hx, w.hy = math.cos(math.rad(deg)), math.sin(math.rad(deg))
+            g.run(150)
+            g.see()
+            local at = {}
+            for _, d in ipairs(g.draws) do at[d.icon] = { x = d.x + d.w / 2, y = d.y + d.h / 2 } end
+            local a, b, half, tip = at.open, at.broken, g.draws[1].w / 2, nil
+            for _, q in ipairs(g.polys) do -- 哪個尖角是這扇門的：底邊離牌子最近的那個
+                if not tip or math.max(math.abs(q.x - a.x), math.abs(q.y - a.y)) < math.max(math.abs(tip.x - a.x), math.abs(tip.y - a.y)) then tip = q end
+            end
+            if math.abs(tip.tx - b.x) < half and math.abs(tip.ty - b.y) < half then hidden = hidden + 1 end
+            local function room(x, y)
+                local least = 9999
+                for _, o in ipairs({ at.down, at.rear }) do least = math.min(least, math.max(math.abs(o.x - x), math.abs(o.y - y))) end
+                return least
+            end
+            if b.y >= a.y - half then
+                moved = moved + 1
+                for _, s in ipairs({ { 1, 0 }, { -1, 0 }, { 0, 1 } }) do
+                    local x, y = a.x + s[1] * 30, a.y + s[2] * 30
+                    local arrow = math.abs(tip.tx - x) < half and math.abs(tip.ty - y) < half or (tip.tx - a.x) * s[1] + (tip.ty - a.y) * s[2] > 0.75 * math.sqrt((tip.tx - a.x) ^ 2 + (tip.ty - a.y) ^ 2)
+                    if not arrow and room(x, y) > room(b.x, b.y) + 2 then worse = worse + 1 end
+                end
+            end
+        end
+        same(hidden, 0, "門和窗的兩張牌：第二張不會蓋住尖角")
+        check(moved > 0 and worse == 0, "正上方不空時，第二張挪去最空的一邊（" .. moved .. " 個角度挪開，" .. worse .. " 個旁邊還有更空的）")
+    end
     local v
     G, v = scene(function(w) w.part.WindowFrontRight.window.hp = 0 end)
     open("DoorFrontRight")(v)
@@ -1277,6 +1403,13 @@ do
     check(#G.draws == 1 and #G.polys == 2, "關掉車門選項時，窗的牌子自己有尖角")
     local function top(shapes) local g = scene(open("DoorFrontLeft"), { car = { name = "Base.Box" .. #shapes, shapes = shapes } }); g.see(); return g.polys[1].ty end
     check(top({}) - top({ { mid = 1.5, tall = 3 } }) > 50, "貨廂另外寫成碰撞方塊的高車：尖角跟著升到車頂")
+end
+
+print("設定頁的排列")
+do
+    local G = boot({})
+    same(table.concat(G.layout, " "), "【" .. text("part_remind") .. "】 doors windows mine lights sound sleep 【" .. text("part_look") .. "】 range size fade 【" .. text("part_hide") .. "】 reopen key", "三段小標題、十一項")
+    same(table.concat(G.limits, "、"), "range 3-12/1、size 70-150/10、fade 0-100/10", "滑桿能調的範圍和指南寫的一樣")
 end
 
 print("設定備份")

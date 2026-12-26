@@ -48,8 +48,9 @@ local function pause() -- 等於按一次暫停選單的鍵
     ToggleEscapeMenu(key == Keyboard.KEY_NONE and Keyboard.KEY_ESCAPE or key) -- 玩家把那個鍵清掉時，原版只認 ESC
 end
 
-function M.openSettings(n)
-    local screen, pad = MainScreen.instance, JoypadState.players[n + 1]
+function M.openSettings(p)
+    local screen, pad = MainScreen.instance, JoypadState.players[p:getPlayerNum() + 1]
+    if screen:isVisible() then return end -- 分割畫面的另一位剛好先打開了：再開一次會洗掉他改到一半的
     for _ = 1, 2 do -- 手上拿著要放的東西時，第一次只會先放下它
         if not screen:isVisible() then pause() end
     end
@@ -73,9 +74,8 @@ function MainOptions:close()
     end
 end
 function MainOptions:onReturnToGame() -- 按 ESC 離開時跟著關，下次按 ESC 才是平常的暫停選單
+    local opened = ours
+    ours = false -- 已經在回遊戲的路上，上面的 close 不能再按一次
     if onReturnToGame then onReturnToGame(self) end
-    if ours then
-        ours = false
-        close(self)
-    end
+    if opened then self:close() end -- 別的 MOD 包在 close 上的也要跑到
 end
