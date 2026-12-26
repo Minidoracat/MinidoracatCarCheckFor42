@@ -1,7 +1,39 @@
--- 接到原版的地方：車輛環狀選單（V）多一格、快捷鍵、睡在車上前的確認視窗
+-- 接到原版的地方：車輛環狀選單（V）多一格、對車按右鍵多一行、快捷鍵、睡在車上前的確認視窗
 require "Vehicles/ISUI/ISVehicleMenu"
 require "MinidoracatCarCheck/Watch"
 local M = MinidoracatCarCheck
+
+-- 點了轉盤的一格，等原版真的把它收掉（下一次更新）才做下一步。
+-- 太早的話，原版以為它還開著；手把放開方向鍵時同一刻還會送兩次，會連下一層一起選掉
+local function after(menu, fn, arg)
+    local function run()
+        if menu:isReallyVisible() then return end
+        Events.OnTickEvenPaused.Remove(run)
+        fn(arg)
+    end
+    Events.OnTickEvenPaused.Add(run)
+end
+
+-- 第二層：同一個轉盤換上三格再打開，和原版的表情轉盤同一種做法
+local function second(p)
+    local n = p:getPlayerNum()
+    local menu = getPlayerRadialMenu(n)
+    menu:clear()
+    if M.hiding(n) then
+        menu:addSlice(M.text("show"), M.texture("show"), M.toggle, p)
+    else
+        local text = M.text("hide")
+        if M.option("reopen") then text = text .. "\n" .. M.text("hide_until") end
+        menu:addSlice(text, M.texture("hide"), M.toggle, p)
+    end
+    menu:addSlice(M.text("settings"), M.texture("settings"), after, menu, M.openSettings, n)
+    menu:addSlice(getText("UI_btn_back"), getTexture("media/ui/emotes/back.png"), after, menu, ISVehicleMenu.showRadialMenu, p)
+    menu:addToUIManager()
+    if JoypadState.players[n + 1] then
+        setJoypadFocus(n, menu)
+        p:setJoypadIgnoreAimUntilCentered(true)
+    end
+end
 
 -- 站在車外按 V 也從這裡進去，再轉去車外那一個，所以只包這個，免得多加一格
 local showRadialMenu = ISVehicleMenu.showRadialMenu
@@ -12,13 +44,21 @@ function ISVehicleMenu.showRadialMenu(playerObj)
     showRadialMenu(playerObj)
     -- 真的打開時，原版會換一張新清單再填。剛打開的當下 isReallyVisible() 還是 false，不能拿來判斷
     if menu.slices == before or menu:isEmpty() then return end
-    if M.players[n] and M.players[n].hidden then
-        menu:addSlice(M.text("show"), M.texture("show"), M.toggle, playerObj)
-    elseif M.showing(n) then
-        local text = M.text("hide")
-        if M.option("reopen") then text = text .. "\n" .. M.text("hide_until") end
-        menu:addSlice(text, M.texture("hide"), M.toggle, playerObj)
-    end
+    if M.hiding(n) or M.showing(n) then menu:addSlice(M.text("Title"), M.texture("show"), after, menu, second, playerObj) end
+end
+
+-- 對車按右鍵：每台車多一行，展開是隱藏（或恢復）和設定。廢車除外，和原版同一個判斷
+local fillOutside = ISVehicleMenu.FillMenuOutsideVehicle
+function ISVehicleMenu.FillMenuOutsideVehicle(n, context, vehicle, test)
+    local result = fillOutside(n, context, vehicle, test)
+    local name = vehicle:getScript():getName()
+    if test or string.match(name, "Burnt") or string.match(name, "Smashed") then return result end
+    local text = string.gsub(M.text(M.hiding(n) and "show" or "hide"), "\n", " ") -- 選單的一列只能一行，有些語言的字含換行
+    local sub = ISContextMenu:getNew(context)
+    sub:addOption(text, getSpecificPlayer(n), M.toggle)
+    sub:addOption(M.text("settings"), n, M.openSettings)
+    context:addSubMenu(context:addOption(M.text("Title"), nil, nil), sub)
+    return result
 end
 
 Events.OnKeyPressed.Add(function(key)

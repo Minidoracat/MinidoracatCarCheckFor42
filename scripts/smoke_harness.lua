@@ -34,6 +34,7 @@ end
 for _, id in ipairs({ "DoorFrontLeft", "DoorFrontRight", "DoorRearLeft", "DoorRearRight", "WindowFrontLeft", "WindowFrontRight", "WindowRearLeft", "WindowRearRight" }) do
     TEXT["IGUI_VehiclePart" .. id] = id:gsub("(%u)", " %1"):sub(2)
 end
+TEXT.UI_btn_back, TEXT.UI_mainscreen_mods = "Back", "Mods" -- 原版的
 local function text(id, a) return (TEXT["UI_MinidoracatCarCheck_" .. id]:gsub("%%1", a or "")) end
 
 -- 上下車區：x 正＝車左、y 正＝車頭、寬、長（公尺）
@@ -51,14 +52,22 @@ local OFFROAD = { name = "Base.OffRoad", doors = SMALL.doors, loose = SMALL.loos
 
 local function boot(opt)
     local G = { now = 5000000, events = {}, ui = {}, draws = {}, polys = {}, halos = {}, sounds = {}, cars = {}, players = {}, data = {}, menus = {}, keyChecks = 0,
-        zoom = 1, font = opt.font or 19, speed = 1, menuOpen = false, visible = function() return true end }
+        zoom = 1, font = opt.font or 19, speed = 1, menuOpen = false, menuKey = 1, visible = function() return true end }
     local env = setmetatable({}, { __index = _G })
     env.next, env.xpcall = false, false -- Kahlua 沒有
     env.Events = setmetatable({}, { __index = function(_, n)
         G.events[n] = G.events[n] or {}
-        return { Add = function(f) table.insert(G.events[n], f) end }
+        return { Add = function(f) table.insert(G.events[n], f) end,
+            Remove = function(f) for i, g in ipairs(G.events[n]) do if g == f then table.remove(G.events[n], i); return end end end }
     end })
-    local function fire(n, ...) for _, f in ipairs(G.events[n] or {}) do f(...) end end
+    local function fire(n, ...) -- 執行到一半把自己拿掉也不會漏掉下一個（照原版 Event.trigger）
+        local list, i = G.events[n] or {}, 1
+        while list[i] do
+            local f = list[i]
+            f(...)
+            if list[i] == f then i = i + 1 end
+        end
+    end
 
     -- ------------------------------------------------------------ 車
     local Door = class("VehicleDoor", { isOpen = function(s) return s.open end })
@@ -74,7 +83,7 @@ local function boot(opt)
     local Shape = class("PhysicsShape", { getTypeString = function() return "box" end, getRotate = function() return Vec{ a = 0, b = 0, c = 0 } end,
         getOffset = function(s) return Vec{ a = 0, b = s.mid, c = 0 } end, getExtents = function(s) return Vec{ a = 1, b = s.tall, c = 1 } end })
     local Script = class("VehicleScript", { getAreaById = function(s, id) return s.areas[id] and Area{ table.unpack(s.areas[id]) } or nil end, getExtents = function(s) return Vec{ a = 1.8, b = 1.1, c = s.long } end,
-        getPhysicsShapeCount = function(s) return #s.shapes end, getPhysicsShape = function(s, i) return Shape{ mid = s.shapes[i + 1].mid, tall = s.shapes[i + 1].tall } end })
+        getPhysicsShapeCount = function(s) return #s.shapes end, getPhysicsShape = function(s, i) return Shape{ mid = s.shapes[i + 1].mid, tall = s.shapes[i + 1].tall } end, getName = function(s) return s.name end })
     local Vehicle = class("BaseVehicle", {
         getX = function(s) return s.x end, getY = function(s) return s.y end, getZ = function(s) return s.z end, getScript = function(s) return s.script or nil end, getScriptName = function(s) return s.name end,
         getMaxPassengers = function(s) return #s.doors end, getPassengerDoor = function(s, i) return s.part[s.doors[i + 1]] end, getPartById = function(s, id) return s.part[id] end,
@@ -86,7 +95,7 @@ local function boot(opt)
     })
     function G.car(o) -- 車頭朝北
         local v = Vehicle{ x = o.x or 100, y = o.y or 100, z = 0, hx = 0, hy = -1, speed = 0, key = 7000 + #G.cars, switch = false, engine = false, alarm = false, gone = false, seats = {}, order = {}, part = {}, lamps = {},
-            name = o.name or "Base.CarNormal", script = Script{ areas = setmetatable(o.areas or {}, { __index = AREAS }), long = 4.8, shapes = o.shapes or {} },
+            name = o.name or "Base.CarNormal", script = Script{ name = (o.name or "Base.CarNormal"):gsub("^Base%.", ""), areas = setmetatable(o.areas or {}, { __index = AREAS }), long = 4.8, shapes = o.shapes or {} },
             doors = o.doors or { "DoorFrontLeft", "DoorFrontRight", "DoorRearLeft", "DoorRearRight" } }
         local function add(id, f)
             local p = Part{ id = id, area = false, parent = false, item = true, itemType = true, door = false, window = false, child = false, light = false }
@@ -128,7 +137,8 @@ local function boot(opt)
     env.ItemTag = { CAR_KEY = "carkey" }
     local Bag = class("ItemContainer", { containsTagEvalArgRecurse = function(s, tag, fn, a) assert(tag == "carkey"); G.keyChecks = G.keyChecks + 1; return holds(s.items, fn, a) end })
     local Player = class("IsoPlayer", { getX = function(s) return s.x end, getY = function(s) return s.y end, getZ = function(s) return s.z end, getPlayerNum = function(s) return s.n end,
-        getVehicle = function(s) return s.vehicle or nil end, isDead = function(s) return s.dead end, isAsleep = function(s) return s.asleep end, getInventory = function(s) return s.bag end })
+        getVehicle = function(s) return s.vehicle or nil end, isDead = function(s) return s.dead end, isAsleep = function(s) return s.asleep end, getInventory = function(s) return s.bag end,
+        setJoypadIgnoreAimUntilCentered = function() end })
     function G.join(n, x, y)
         G.players[n] = Player{ n = n, x = x or 102, y = y or 100, z = 0, vehicle = false, dead = false, asleep = false, bag = Bag{ items = {} } }
         G.data[n] = {}
@@ -140,7 +150,6 @@ local function boot(opt)
         v.seats[v:getSeat(p)], p.vehicle, p.x = nil, false, v.x + 2
     end
     env.isGamePaused = function() return G.speed == 0 end
-    env.MainScreen = { instance = { isVisible = function() return G.menuOpen end } }
     env.getSpecificPlayer = function(n) return G.players[n] end
     env.getNumActivePlayers = function() local n = 0; while G.players[n] do n = n + 1 end; return n end
     env.getPlayerData = function(n) return G.data[n] end
@@ -154,15 +163,15 @@ local function boot(opt)
     end
 
     -- ------------------------------------------------------------ 畫面與介面
-    env.UIFont = { Small = "small" }
+    env.UIFont = { Small = "small", Medium = "medium" }
     env.getTextManager = function() return class("TextManager", { getFontHeight = function() return G.font end })({}) end
-    env.getCore = function() return class("Core", { getZoom = function() return G.zoom end })({}) end
+    env.getCore = function() return class("Core", { getZoom = function() return G.zoom end, getKey = function(_, id) assert(id == "Main Menu"); return G.menuKey end })({}) end
     env.getPlayerScreenLeft = function(n) return n * 960 end
     env.getPlayerScreenTop = function() return 0 end
     env.isoToScreenX = function(n, x, y) return n * 960 + 480 + ((x - 100) - (y - 100)) * 64 / G.zoom end
     env.isoToScreenY = function(_, x, y, z) return 540 + ((x - 100) + (y - 100)) * 32 / G.zoom - z * 192 / G.zoom end
     env.getTexture = function(f)
-        assert(io.open(ROOT:gsub("media/$", "") .. f, "rb"), "沒有這張圖：" .. f):close()
+        if f ~= "media/ui/emotes/back.png" then assert(io.open(ROOT:gsub("media/$", "") .. f, "rb"), "沒有這張圖：" .. f):close() end -- 這張是原版的
         return f
     end
     env.getRenderer = function() return class("SpriteRenderer", { renderPoly = function(_, ax, ay, bx, by, cx, cy, _, _, _, _, _, a)
@@ -201,21 +210,29 @@ local function boot(opt)
         return m
     end
 
-    -- 照原版 ISRadialMenu 與 ISVehicleMenu：加進畫面後要到下一次更新才算真的看得見
+    -- 照原版 ISRadialMenu 與 ISVehicleMenu：加進畫面、收掉都要到下一次更新才算數
+    local pads = {}
+    env.JoypadState = { players = pads }
+    env.setJoypadFocus = function(n, ui) if pads[n + 1] then pads[n + 1].focus = ui end end
     env.getPlayerRadialMenu = function(n)
-        G.menus[n] = G.menus[n] or { slices = {}, shown = false, added = false, isEmpty = function(s) return #s.slices == 0 end, clear = function(s) s.slices = {} end,
-            isReallyVisible = function(s) return s.shown end, undisplay = function(s) s.shown, s.added = false, false end,
+        G.menus[n] = G.menus[n] or { slices = {}, visible = true, shown = false, added = false, isEmpty = function(s) return #s.slices == 0 end, clear = function(s) s.slices = {} end,
+            isReallyVisible = function(s) return s.visible and s.shown end, undisplay = function(s) s.added = false; env.setJoypadFocus(n, nil) end, addToUIManager = function(s) s.added = true end,
             addSlice = function(s, t, icon, ...) assert(icon, "這一格沒有圖"); s.slices[#s.slices + 1] = { text = t, command = { ... } } end }
         return G.menus[n]
     end
     local Menu = {}
     env.ISVehicleMenu = Menu
+    local function display(menu, p, name)
+        menu:addSlice(name, "icon", function() G.acted = name end)
+        menu:addToUIManager()
+        env.setJoypadFocus(p.n, menu)
+    end
     function Menu.showRadialMenuOutside(p)
         local menu = env.getPlayerRadialMenu(p.n)
         if menu:isReallyVisible() then menu:undisplay(); return end
         menu:clear()
         for _, v in ipairs(G.cars) do
-            if math.abs(v.x - p.x) < 3 and math.abs(v.y - p.y) < 3 then menu:addSlice("Mechanics", "icon"); menu.added = true; return end
+            if math.abs(v.x - p.x) < 3 and math.abs(v.y - p.y) < 3 then display(menu, p, "Mechanics"); return end
         end
     end
     function Menu.showRadialMenu(p)
@@ -224,37 +241,87 @@ local function boot(opt)
         local menu = env.getPlayerRadialMenu(p.n)
         menu:clear()
         if menu:isReallyVisible() then menu:undisplay(); return end
-        menu:addSlice("Seats", "icon")
-        menu.added = true
+        display(menu, p, "Seats")
+    end
+    local function context()
+        return { options = {}, addSubMenu = function(_, option, sub) option.sub = sub end, addOption = function(s, name, target, onSelect)
+            assert(not name:find("\n"), "選單的一列只能一行：" .. name)
+            s.options[#s.options + 1] = { name = name, target = target, onSelect = onSelect }
+            return s.options[#s.options]
+        end }
+    end
+    env.ISContextMenu = { getNew = function(_, parent) assert(parent.options); return context() end }
+    function Menu.FillMenuOutsideVehicle(_, c, _, test)
+        if not test then c:addOption("Mechanics", nil, nil) end
+        return "原版的回傳值"
     end
     function Menu.onSleep(p, v)
         if v.speed >= 0.8 then return end
         if not G.data[p.n].vehicleSleepModal then G.data[p.n].vehicleSleepModal = newModal("Sleep?") end
     end
 
+    -- 照原版 MainScreen 與 MainOptions。看得見的介面在打開時記下來藏起，關掉時只把還在的叫回來
+    local screen, page = { optionsOption = {} }, {}
+    env.KeybindId = { MAIN_MENU = "Main Menu" }
+    env.MainOptions = { close = function(s) s.visible = false end }
+    G.main, screen.isVisible = screen, function() return G.menuOpen end
+    screen.mainOptions = setmetatable(page, { __index = env.MainOptions })
+    page.tabs = { activateView = function(_, name) G.tab = name end }
+    env.MainScreen = { instance = screen, onMenuItemMouseDownMainMenu = function(item) assert(item == screen.optionsOption and G.menuOpen); page.visible, G.tab = true, "Display" end }
+    env.ToggleEscapeMenu = function(key)
+        if G.combo or not (key == G.menuKey and key ~= 0 or G.menuKey == 0 and key == 1) then return end
+        if G.drag then G.drag = false; return end
+        G.menuOpen = not G.menuOpen
+        G.speed = G.menuOpen and 0 or 1
+        for _, m in pairs(G.menus) do
+            if G.menuOpen then
+                m.caught = m:isReallyVisible()
+                m.visible = m.visible and not m.caught
+            elseif m.caught and m.shown then
+                m.visible = true
+            end
+        end
+        if not G.menuOpen and page.onReturnToGame then page:onReturnToGame() end
+        for _, d in pairs(pads) do
+            if G.menuOpen then d.saved = d.focus else d.focus, d.inMainMenu = d.saved, false end
+        end
+    end
+    function G.screen() -- 玩家現在看到哪一頁
+        return not G.menuOpen and "遊戲" or page.visible and "選項：" .. G.tab or "暫停選單"
+    end
+    function G.back() page:close() end -- 按同意或返回，最後都走這裡
+    function G.usual() env.MainScreen.onMenuItemMouseDownMainMenu(screen.optionsOption) end -- 在暫停選單上點「選項」
+    function G.esc() env.ToggleEscapeMenu(G.menuKey == 0 and 1 or G.menuKey) end
+
     env.HaloTextHelper = class("HaloTextHelper", { addBadText = function(p, s) G.halos[#G.halos + 1] = { p = p, text = s } end, addText = function(p, s) G.halos[#G.halos + 1] = { p = p, text = s } end })({})
     env.getSoundManager = function() return class("SoundManager", { playUISound = function(_, s) G.sounds[#G.sounds + 1] = s end })({}) end
     env.getTimestampMs = function() return G.now end
     env.getTextOrNull = function(k) return TEXT[k] end
-    env.getText = function(k, a) return (assert(TEXT[k], "沒有翻譯 key：" .. k):gsub("%%1", a or "")) end
+    env.getText = function(k, a) return (assert((opt.text or {})[k] or TEXT[k], "沒有翻譯 key：" .. k):gsub("%%1", a or "")) end
 
     -- 照原版 PZAPI.ModOptions：說明是翻譯 key，綁鍵的名稱要先翻好
-    env.Keyboard = { KEY_NONE = 0 }
-    local options = {}
+    env.Keyboard = { KEY_NONE = 0, KEY_ESCAPE = 1 }
+    local options, rows = {}, 40 -- 前面還有別的 MOD 的選項
+    local list = { getChildJoypadIndexY = function(_, e) return e.row end, restoreJoypadState = function(_, s) G.row = s.indexY end, setYScroll = function(_, y) G.scroll = y end }
     local function option(_, id, name, value, tip)
         assert(TEXT[name] and TEXT[tip], "設定頁少了翻譯：" .. id)
-        options[id] = { value = value, getValue = function(s) return s.value end }
+        rows = rows + 1
+        local row = rows
+        options[id] = { value = value, getValue = function(s) return s.value end, element = { row = row, parent = list, getY = function() return row * 40 end } }
         return options[id]
     end
     env.PZAPI = { ModOptions = { create = function(_, _, name)
         assert(TEXT[name])
-        return { addTickBox = option, addSlider = function(s, id, name2, low, high, _, value) assert(low <= value and value <= high); return option(s, id, name2, value, name2) end,
-            addKeyBind = function(s, id, name2, value, tip) assert(not TEXT[name2], "綁鍵的名稱要先翻好"); return option(s, id, tip, value, tip) end }
+        G.page = { addTickBox = option, addSlider = function(s, id, name2, low, high, _, value) assert(low <= value and value <= high); return option(s, id, name2, value, name2) end,
+            addKeyBind = function(s, id, name2, value, tip) assert(not TEXT[name2], "綁鍵的名稱要先翻好"); return option(s, id, tip, value, tip) end,
+            addTitle = function(_, name2) assert(TEXT[name2], "小標題少了翻譯") end }
+        return G.page
     end } }
+    env.MinidoracatUI = opt.ui
     for id, v in pairs(opt.options or {}) do G.preset = G.preset or {}; G.preset[id] = v end
 
     -- ------------------------------------------------------------ 載入與操作
-    local loaded = { ["ISUI/ISUIElement"] = true, ["Vehicles/ISUI/ISVehicleMenu"] = true }
+    local loaded = { ["ISUI/ISUIElement"] = true, ["Vehicles/ISUI/ISVehicleMenu"] = true, ["OptionScreens/MainOptions"] = true }
     env.require = function(name)
         if loaded[name] then return end
         loaded[name] = true
@@ -263,12 +330,18 @@ local function boot(opt)
     for _, f in ipairs({ "Faults", "Icons", "Menus", "Options", "Watch" }) do env.require("MinidoracatCarCheck/" .. f) end -- 遊戲照字母順序載入
     for id, v in pairs(G.preset or {}) do assert(options[id], id).value = v end
     G.options, G.menu = options, Menu
+    fire("OnGameBoot")
 
-    function G.run(ms) -- 跑幾毫秒，每 50 毫秒一個 tick
+    function G.frame() -- 一個畫面：先更新介面，再發事件；暫停時沒有 OnTick
+        for _, m in pairs(G.menus) do m.shown = m.added end
+        fire("OnTickEvenPaused")
+        if G.speed > 0 then fire("OnTick") end
+    end
+    function G.run(ms) -- 跑幾毫秒，每 50 毫秒一個畫面
         for _ = 1, ms / 50 do
             G.now = G.now + 50
             if G.each then G.each() end
-            fire("OnTick")
+            G.frame()
         end
     end
     function G.see(n) -- 這位玩家畫面上的圖示，照名稱排好
@@ -285,21 +358,63 @@ local function boot(opt)
         return 0
     end
     function G.key(k) fire("OnKeyPressed", k) end
-    function G.v(n) -- 按 V，回傳選單上有哪些字
-        local menu = env.getPlayerRadialMenu(n or 0)
-        env.ISVehicleMenu.showRadialMenu(G.players[n or 0])
-        menu.shown = menu.added
-        local out = {}
+    local function wheel(n) -- 現在畫面上的轉盤有哪些字，沒開著是空的
+        local menu, out = env.getPlayerRadialMenu(n or 0), {}
+        if not menu:isReallyVisible() then return "" end
         for i, s in ipairs(menu.slices) do out[i] = s.text end
         return table.concat(out, "|")
     end
-    function G.pick(want, n) -- 點選單上的一格
+    local function choose(menu, s) -- 原版先收掉轉盤才執行
+        menu:undisplay()
+        s.command[1](table.unpack(s.command, 2, 7))
+    end
+    function G.v(n) -- 按 V，回傳接著看到的轉盤
+        env.ISVehicleMenu.showRadialMenu(G.players[n or 0])
+        G.frame()
+        return wheel(n)
+    end
+    function G.pick(want, n) -- 用滑鼠點轉盤上的一格，回傳接著看到的轉盤
         local menu = env.getPlayerRadialMenu(n or 0)
+        assert(menu:isReallyVisible(), "轉盤沒開著")
         for _, s in ipairs(menu.slices) do
-            if s.text:find(want, 1, true) == 1 then menu:undisplay(); s.command[1](table.unpack(s.command, 2)); return end
+            if s.text:find(want, 1, true) == 1 then
+                choose(menu, s)
+                fire("OnTickEvenPaused") -- 同一個畫面裡，轉盤還沒真的收掉
+                G.frame()
+                G.frame()
+                return wheel(n)
+            end
         end
         error("選單上沒有：" .. want)
     end
+    function G.deep(want, n) -- 按 V、點進第二層、再點一格
+        G.v(n)
+        G.pick(text("Title"), n)
+        return G.pick(want, n)
+    end
+    function G.pad(n) pads[(n or 0) + 1] = { inMainMenu = false }; return pads[(n or 0) + 1] end
+    function G.flick(turn, n) -- 手把：搖桿推向 turn（0 是正上方，順時針一圈是 1）再放開方向鍵。原版同一刻會送兩次
+        local menu = env.getPlayerRadialMenu(n or 0)
+        for _ = 1, 2 do
+            if pads[(n or 0) + 1].focus == menu then choose(menu, menu.slices[math.floor(turn * #menu.slices + 0.5) % #menu.slices + 1]) end
+        end
+        G.frame()
+        G.frame()
+        return wheel(n)
+    end
+    function G.right(v, test, n) -- 對車按右鍵，回傳看到的字、原版的回傳值
+        local c, out = context(), {}
+        local result = env.ISVehicleMenu.FillMenuOutsideVehicle(n or 0, c, v, test)
+        for i, o in ipairs(c.options) do
+            out[i] = o.name
+            if o.sub then
+                G.sub = o.sub.options
+                for _, s in ipairs(G.sub) do out[i] = out[i] .. " > " .. s.name end
+            end
+        end
+        return table.concat(out, "|"), result
+    end
+    function G.under(i) G.sub[i].onSelect(G.sub[i].target) end -- 點右鍵選單展開的第幾行；原版會先把整個選單藏起來
     function G.sleep(p) env.ISVehicleMenu.onSleep(p, p.vehicle); return G.data[p.n].vehicleSleepModal end
     return G
 end
@@ -313,6 +428,7 @@ local function scene(setup, opt)
     return G, v, p
 end
 local function icons(setup, opt) return (scene(setup, opt)).see() end
+local TITLE, HIDE, SHOW, SET, BACK = text("Title"), text("hide"), text("show"), text("settings"), TEXT.UI_btn_back
 local function open(id) return function(v) v.part[id].door.open = true end end
 
 print("哪裡沒關好")
@@ -382,6 +498,7 @@ do
     G.run(2000)
     same(G.alpha("open"), 0.4, "6 秒後剩四成")
     p.x = 120
+    same(G.see(), "", "走出範圍當下就不畫，不用等下一次看附近")
     G.run(1000)
     same(G.see(), "", "走遠就不見")
     p.x = 102
@@ -407,6 +524,53 @@ do
     G.now = G.now - 3600000
     G.run(7000)
     same(G.alpha("open"), 0.4, "電腦時間往回調也照常變淡")
+
+    G = scene(open("DoorFrontRight"), { options = { fade = 100 } })
+    G.run(9000)
+    same(G.alpha("open"), 1, "設成 100：看多久都是清楚的")
+    G, v = scene(open("DoorFrontRight"), { options = { fade = 0 } })
+    G.run(5200)
+    check(G.alpha("open") > 0 and G.alpha("open") < 1, "設成 0：過了 5 秒慢慢消失，不是突然不見")
+    G.run(2000)
+    same(G.see(), "", "設成 0：最後整個消失")
+    same(G.v(), "Mechanics|" .. TITLE, "設成 0、圖示消失了：V 選單那格還在，才找得到設定")
+    G.v()
+    v.part.WindowFrontRight.window.hp = 0
+    G.run(300)
+    same(G.see(), "broken", "設成 0、門的圖示消失後同一扇的窗破了：只標窗")
+    local lone = scene(function(w) w.part.WindowFrontRight.window.hp = 0 end)
+    lone.see()
+    check(#G.polys == 2 and G.draws[1].y == lone.draws[1].y, "設成 0：窗的牌子補上空位、自己有尖角，不會浮在上面")
+end
+
+print("只提醒自己的車")
+do
+    local function strange(w, _, g) open("DoorFrontRight")(w); w.part.WindowRearRight.window.hp = 0; g.other = g.car({ x = 104 }) end
+    same(icons(strange), "broken open", "（對照）預設：別人的車也標")
+    local G, v, p = scene(strange, { options = { mine = true } })
+    same(G.see(), "", "打開後，別人的車不標")
+    same(G.v(), "Mechanics", "打開後，旁邊只有別人的車：V 選單不多加")
+    G.v()
+    p.bag.items = { { key = v.key } }
+    G.run(300)
+    same(G.see(), "broken open", "撿到那台車的鑰匙：開始標")
+    v.lit(true)
+    G.run(3500)
+    same(G.see(), "broken lamp open", "自己的車亮著燈照樣標")
+    G, v, p = scene(strange, { options = { mine = true } })
+    G.enter(p, v)
+    G.run(300)
+    G.leave(p)
+    G.run(300)
+    same(G.see(), "broken open", "坐過的車算自己的")
+    G, v, p = scene(nil, { options = { mine = true } })
+    open("DoorFrontRight")(v)
+    G.run(2000)
+    p.bag.items = { { key = v.key } }
+    G.run(500)
+    same(G.see(), "", "門才開 2.5 秒就拿到鑰匙：還是等滿 3 秒")
+    G.run(800)
+    same(G.see(), "open", "門開滿 3 秒就標，不從拿到鑰匙重新算")
 end
 
 print("看著它打開")
@@ -615,43 +779,46 @@ end
 print("隱藏與恢復")
 do
     local G, v, p = scene(function(w) open("DoorFrontRight")(w) end)
-    local hide, show = text("hide"), text("show")
-    same(G.v(), "Mechanics|" .. hide .. "\n" .. text("hide_until"), "站在車外按 V：多一格「隱藏」，第二行寫下次下車會恢復")
-    G.pick(hide)
+    same(G.v(), "Mechanics|" .. TITLE, "站在車外按 V：多一格，寫 MOD 名稱")
+    same(G.pick(TITLE), HIDE .. "\n" .. text("hide_until") .. "|" .. SET .. "|" .. BACK, "點那格：換成第二層三格，隱藏那格第二行寫下次下車會恢復")
+    same(G.pick(BACK), "Mechanics|" .. TITLE, "返回：回到第一層")
+    G.pick(TITLE)
+    same(G.pick(HIDE), "", "點隱藏：選單收掉")
     G.run(300)
-    same(G.see(), "", "點了就全部不見")
+    same(G.see(), "", "圖示全部不見")
     same(G.halos[1].text, text("hidden"), "頭上寫已隱藏")
-    same(G.v(), "Mechanics|" .. show, "再按 V：變成「顯示」")
-    same(G.v(), "Mechanics|" .. show, "選單開著時再按一次是關掉，不會多加一格")
-    G.v()
+    same(G.v(), "Mechanics|" .. TITLE, "藏著時再按 V：那格還在")
+    same(G.pick(TITLE), SHOW .. "|" .. SET .. "|" .. BACK, "藏著時的第二層：變成「顯示」")
     G.run(7000)
-    G.pick(show)
+    G.pick(SHOW)
     G.run(300)
     same(G.alpha("open"), 1, "再打開：從清楚開始")
     same(G.halos[2].text, text("shown"), "頭上寫已顯示")
     G.run(8000)
     same(G.alpha("open"), 0.4, "看久了變淡")
-    G.v()
-    G.pick(hide)
+    G.deep(HIDE)
     G.run(300)
-    G.v()
-    G.pick(show)
+    G.deep(SHOW)
     G.run(300)
     same(G.alpha("open"), 1, "變淡以後，藏起來馬上又打開：一樣從清楚開始")
-
     G.v()
-    G.pick(hide)
+    local slices = #G.menus[0].slices
+    same(G.v(), "", "選單開著時再按一次 V 是關掉")
+    same(#G.menus[0].slices, slices, "關掉時不會又多加一格")
+
+    G.deep(HIDE)
     G.enter(p, v)
     G.run(300)
     same(G.see(), "", "隱藏後上車：還是藏著")
-    same(G.v(), "Seats|" .. show, "坐在車裡按 V：可以叫回來")
-    G.menus[0]:undisplay()
+    same(G.v(), "Seats|" .. TITLE, "坐在車裡按 V：也有那格")
+    same(G.pick(TITLE), SHOW .. "|" .. SET .. "|" .. BACK, "坐在車裡的第二層：可以叫回來")
+    same(G.pick(BACK), "Seats|" .. TITLE, "坐在車裡按返回：回到第一層")
+    G.v()
     v.part.WindowRearRight.window.hp = 0
     G.leave(p)
     G.run(300)
     same(G.see(), "broken open", "下車：自動恢復，隱藏前就開著的門和破窗馬上標")
-    G.v()
-    G.pick(hide)
+    G.deep(HIDE)
     G.enter(p, v)
     G.run(4000)
     v.part.DoorFrontLeft.door.open = true
@@ -686,13 +853,13 @@ do
 
     local function hidden(options)
         local g, w, q = scene(open("DoorFrontRight"), { options = options })
-        g.v()
-        g.pick(text("hide"))
+        g.deep(HIDE)
         return g, w, q
     end
     G, v, p = scene(open("DoorFrontRight"), { options = { reopen = false } })
-    same(G.v(), "Mechanics|" .. hide, "關掉自動恢復：不寫第二行")
-    G.pick(hide)
+    G.v()
+    same(G.pick(TITLE), HIDE .. "|" .. SET .. "|" .. BACK, "關掉自動恢復：不寫第二行")
+    G.pick(HIDE)
     G.enter(p, v)
     G.run(300)
     G.leave(p)
@@ -729,12 +896,18 @@ do
     same(G.v(), "Mechanics", "門剛打開、圖示還沒出來：不多加")
     G, v, p = hidden()
     p.x = 120
-    same(G.v(), "", "附近沒有車、選單不會打開：不多加")
+    G.v()
+    same(#G.menus[0].slices, 0, "附近沒有車、選單不會打開：不多加")
     G = hidden()
     G.speed = 0
     local n = #G.menus[0].slices
     G.v()
     same(#G.menus[0].slices, n, "遊戲暫停時選單不會打開：不多加")
+    G, v, p = scene(open("DoorFrontRight"))
+    G.v()
+    G.pick(TITLE)
+    p.x = 120
+    same(G.pick(BACK), "", "開著第二層走遠了才按返回：沒有車可以打開，直接關掉")
 
     G = scene(open("DoorFrontRight"))
     G.key(0)
@@ -757,6 +930,138 @@ do
     G.menuOpen = false
     G.run(300)
     same(G.see(), "open", "暫停中、ESC 選單開著時按快捷鍵：沒反應")
+end
+
+print("對車按右鍵")
+do
+    local G, v, p = scene()
+    local seen, result = G.right(v)
+    check(seen == "Mechanics|" .. TITLE .. " > " .. HIDE .. " > " .. SET and result == "原版的回傳值", "都關好的車也有：多一行 MOD 名稱，展開是隱藏和設定，不動原版的回傳值")
+    seen, result = G.right(v, true)
+    check(seen == "" and result == "原版的回傳值", "原版只是先問有沒有選單可開：不多加")
+    for _, name in ipairs({ "Base.CarNormalBurnt", "Base.CarNormalSmashedFront" }) do same(G.right(G.car({ name = name })), "Mechanics", "廢車不加：" .. name) end
+    same(G.right(G.car({ name = "Base.Trailer", doors = {} })), "Mechanics|" .. TITLE .. " > " .. HIDE .. " > " .. SET, "拖車（沒有座位）照樣有")
+    G, v, p = scene(open("DoorFrontRight"))
+    p.y = 105.5 -- 離車遠，V 選單打不開
+    G.run(300)
+    check(G.see() == "open" and G.v() == "", "（對照）離車 5 格：看得到圖示，V 沒有選單")
+    G.right(v)
+    G.under(1)
+    G.run(300)
+    same(G.see(), "", "右鍵的隱藏：圖示不見")
+    same(G.right(v), "Mechanics|" .. TITLE .. " > " .. SHOW .. " > " .. SET, "藏著時右鍵變成「顯示」")
+    G.under(1)
+    G.run(300)
+    same(G.see(), "open", "右鍵的顯示：叫回來")
+    G, v = scene(nil, { text = { UI_MinidoracatCarCheck_hide = "Tout\nmasquer" } })
+    same(G.right(v), "Mechanics|" .. TITLE .. " > Tout masquer > " .. SET, "字裡有換行的語言：右鍵改成一行")
+    G, v = boot({}), nil
+    v = G.car({})
+    G.join(0)
+    G.join(1)
+    G.right(v, false, 1)
+    G.under(1)
+    check(G.right(v, false, 0):find(HIDE, 1, true) and G.right(v, false, 1):find(SHOW, 1, true), "兩位玩家各藏各的")
+end
+
+print("從遊戲裡打開設定頁")
+do
+    local OPTIONS = "選項：Mods"
+    local G, v
+    local function ways(label, enter, setup) -- 進去看到哪一頁，三種離開方式都直接回遊戲、轉盤還叫得出來
+        for _, leave in ipairs({ "back", "esc" }) do
+            G, v = scene(open("DoorFrontRight"))
+            if setup then setup(G) end
+            enter()
+            same(G.screen(), OPTIONS, label .. "：打開選項的模組頁")
+            G[leave]()
+            local after = G.screen()
+            G.frame()
+            check(after == "遊戲" and G.speed == 1 and G.v() == "Mechanics|" .. TITLE, label .. (leave == "back" and "，按同意或返回" or "，按 ESC") .. "：直接回遊戲，V 選單照樣叫得出來")
+            G.v()
+            G.esc()
+            same(G.screen(), "暫停選單", label .. "：之後按 ESC 是平常的暫停選單")
+        end
+    end
+    ways("V 選單", function() G.deep(SET) end)
+    ways("右鍵選單", function() G.right(v); G.under(2) end)
+    ways("手上正拿著要放的東西", function() G.deep(SET) end, function(g) g.drag = true end)
+    ways("玩家清掉了暫停選單的鍵", function() G.deep(SET) end, function(g) g.menuKey = 0 end)
+    ways("轉盤開著才按暫停", function() G.v(); G.speed = 0; G.pick(TITLE); G.pick(SET) end)
+    for _, font in ipairs({ 19, 40 }) do
+        G = scene(open("DoorFrontRight"), { font = font })
+        G.deep(SET)
+        local gap = (font + 6) / 10 -- 原版一列之間的空隙；第一項上面是 MOD 名稱（字高＋2 空隙）和小標題（字高＋6＋1 空隙）
+        local name = G.options.doors.element.getY() - (2 * font + 6 + 3 * gap) + G.scroll
+        check(name >= 0 and name <= font, "字高 " .. font .. "：我們的名稱捲到最上面（離頂端 " .. math.floor(name + 0.5) .. "）")
+    end
+    G = scene(open("DoorFrontRight"))
+    G.esc()
+    local paused = G.screen()
+    G.esc()
+    check(paused == "暫停選單" and G.screen() == "遊戲", "（對照）平常的 ESC 開、關")
+    for _, leave in ipairs({ "back", "esc" }) do
+        G = scene(open("DoorFrontRight"))
+        G.esc()
+        G.usual()
+        G.back()
+        same(G.screen(), "暫停選單", "平常從 ESC 進選項，按返回：照原版停在暫停選單")
+        G.esc()
+        G.deep(SET)
+        G[leave]()
+        G.esc()
+        G.usual()
+        G.back()
+        same(G.screen(), "暫停選單", "用過我們的入口（" .. (leave == "back" and "按返回" or "按 ESC") .. "離開）之後，平常那條也照舊")
+        G.esc()
+    end
+    G.combo = true
+    G.deep(SET)
+    same(G.screen(), "遊戲", "暫停選單的鍵要配 Ctrl 之類：沒反應，也不出錯")
+    G.combo = false
+    G.esc()
+    same(G.screen(), "暫停選單", "之後按 ESC 還是平常的暫停選單")
+    G = scene(open("DoorFrontRight"))
+    G.deep(SET)
+    G.combo = true
+    G.back()
+    same(G.screen(), "暫停選單", "就在這頁把暫停選單的鍵改成要配 Ctrl 之類：按返回停在暫停選單")
+    G.combo = false
+    G.usual()
+    G.back()
+    same(G.screen(), "暫停選單", "再從那裡進選項、按返回：照原版停在暫停選單")
+end
+
+print("手把")
+do
+    local G, v, p = scene(open("DoorFrontRight"))
+    local pad = G.pad()
+    same(G.v(), "Mechanics|" .. TITLE, "（對照）第一層兩格：我們那格在正下方")
+    check(G.flick(0.5) == HIDE .. "\n" .. text("hide_until") .. "|" .. SET .. "|" .. BACK and pad.focus == G.menus[0], "選我們那格：停在第二層，不會連第二層一起選掉")
+    G.flick(0)
+    G.run(300)
+    same(G.see(), "", "再推向正上方放開：選到隱藏")
+    G.v()
+    G.flick(0.5)
+    G.acted = nil
+    check(G.flick(0.67) == "Mechanics|" .. TITLE and G.acted == nil, "返回：停在第一層，不會連第一層的動作一起做掉")
+    G.flick(0.5)
+    G.flick(0.33)
+    check(G.screen() == "選項：Mods" and pad.inMainMenu and pad.focus == G.main, "設定：這支手把接手操作選單")
+    same(G.row, G.options.doors.element.row, "游標停在我們的第一項，不是別的 MOD 的")
+    G.back()
+    check(G.screen() == "遊戲" and not pad.inMainMenu and pad.focus == nil, "離開後手把回到角色身上")
+    G = boot({})
+    v = G.car({})
+    open("DoorFrontRight")(v)
+    G.join(0)
+    G.join(1)
+    pad = G.pad(1)
+    G.run(300)
+    G.v(1)
+    G.flick(0.5, 1)
+    G.flick(0.33, 1)
+    check(G.screen() == "選項：Mods" and pad.inMainMenu, "第二位玩家用手把打開設定：由他那支操作")
 end
 
 print("睡在車上")
@@ -822,8 +1127,7 @@ do
     local x = G.draws[1].x
     G.see(1)
     same(G.draws[1].x, x, "右邊那格的圖示畫在自己那格的同一個位置")
-    G.v(1)
-    G.pick(text("hide"), 1)
+    G.deep(HIDE, 1)
     G.run(300)
     check(G.see(0) == "open" and G.see(1) == "", "一個人隱藏，另一個照常")
     G.enter(a, v)
@@ -834,8 +1138,7 @@ do
     check(G.see(0) == "lamp open" and G.see(1) == "", "甲下車：不會把乙的叫回來；甲坐過的車只提醒甲")
     check(#G.halos == 2 and G.halos[2].p == a, "車燈的字只飄在甲頭上")
     b.x = 101.9
-    G.v(1)
-    G.pick(text("show"), 1)
+    G.deep(SHOW, 1)
     G.run(300)
     same(G.see(1), "open", "乙叫回來：看得到門，沒有甲的車燈")
     same(#G.ui, 2, "每位玩家只建一層畫布")
@@ -853,8 +1156,7 @@ do
     same(G.see(), "", "死了：不畫")
     p.dead = false
     G.run(300)
-    G.v()
-    G.pick(text("hide"))
+    G.deep(HIDE)
     p.dead = true
     G.run(300)
     v.seats = {}
@@ -874,6 +1176,14 @@ do
     G.zoom = 2
     G.see()
     same(G.draws[1].w, 18, "鏡頭拉遠：縮到最小 18 像素")
+    local function sized(size, zoom)
+        local g = scene(open("DoorFrontRight"), { options = { size = size } })
+        g.zoom = zoom
+        g.see()
+        return g.draws[1].w
+    end
+    check(sized(150, 1) == 42 and sized(70, 1) == 18, "大小調成 150 是 42 像素，70 是 18 像素")
+    check(sized(150, 2.5) > sized(100, 2.5), "鏡頭拉到最遠，調大還是有效")
     G = scene(open("DoorFrontLeft"))
     G.see()
     d, tip = G.draws[1], G.polys[1]
@@ -967,6 +1277,17 @@ do
     check(#G.draws == 1 and #G.polys == 2, "關掉車門選項時，窗的牌子自己有尖角")
     local function top(shapes) local g = scene(open("DoorFrontLeft"), { car = { name = "Base.Box" .. #shapes, shapes = shapes } }); g.see(); return g.polys[1].ty end
     check(top({}) - top({ { mid = 1.5, tall = 3 } }) > 50, "貨廂另外寫成碰撞方塊的高車：尖角跟著升到車頂")
+end
+
+print("設定備份")
+do
+    local kept
+    local function frame(rev) return { v1 = { API_MAJOR = 1, CAPABILITIES = { modOptionsBackup = rev }, ModOptionsBackup = rev and { protect = function(page) kept = page end } } } end
+    local G = boot({ ui = frame(true) })
+    check(kept ~= nil and kept == G.page, "有裝家族 UI 框架：請它備份我們的設定頁")
+    kept = nil
+    boot({ ui = frame(nil) })
+    same(kept, nil, "框架版本太舊、沒有備份功能：不出錯")
 end
 
 print()

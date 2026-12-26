@@ -5,6 +5,7 @@
 
 門、後車廂、車燈是方牌，窗是圓牌；指向門的尖角由 Icons.lua 畫，底色要和那邊的 RED／YELLOW／BLUE 相同。
 """
+import math
 from pathlib import Path
 
 from PIL import Image, ImageDraw
@@ -31,6 +32,14 @@ def door(d, ink, hole):
     d.polygon(sc([(14, 30), (28, 11), (50, 11), (50, 53), (14, 53)]), fill=ink)
     d.polygon(sc([(20, 30), (30, 16), (45, 16), (45, 30)]), fill=hole)
     d.rectangle([37 * S, 36 * S, 46 * S, 40 * S], fill=hole)
+
+
+def gear(d, ink, hole):  # 八個齒，外緣略窄
+    d.ellipse([16 * S, 16 * S, 48 * S, 48 * S], fill=ink)
+    for i in range(8):
+        x, y = math.cos(i * math.pi / 4), math.sin(i * math.pi / 4)
+        d.polygon(sc([(32 + x * r - y * w, 32 + y * r + x * w) for r, w in ((9.6, 4.11), (22, 3.37), (22, -3.37), (9.6, -4.11))]), fill=ink)
+    d.ellipse([25 * S, 25 * S, 39 * S, 39 * S], fill=hole)
 
 
 def save(im, name):
@@ -68,10 +77,12 @@ d.rectangle([33 * S, 20 * S, 39 * S, 32 * S], fill=DARK)
 d.polygon(sc([(27, 30), (45, 30), (36, 41)]), fill=DARK)
 save(im, "down")
 
-# 車輛環狀選單的兩格：同一塊紅牌縮到和原版圖示差不多大，隱藏的多一條斜線
-for name in ("show", "hide"):
-    im = Image.new("RGBA", red.size, (0, 0, 0, 0))
-    im.alpha_composite(red.resize((48 * S, 48 * S), Image.LANCZOS), (8 * S, 8 * S))
+# 車輛環狀選單的幾格：紅牌縮到和原版圖示差不多大，隱藏的多一條斜線，設定的換成齒輪
+cog, d = badge(RED)
+gear(d, WHITE, RED)
+for name, face in (("show", red), ("hide", red), ("settings", cog)):
+    im = Image.new("RGBA", face.size, (0, 0, 0, 0))
+    im.alpha_composite(face.resize((48 * S, 48 * S), Image.LANCZOS), (8 * S, 8 * S))
     if name == "hide":
         d = ImageDraw.Draw(im)
         for width, color in ((13, DARK), (6, WHITE)):

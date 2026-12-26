@@ -94,16 +94,21 @@ local function track(st, v)
 end
 
 local function inspect(n, st, v, marks, range)
+    local list = track(st, v)
+    if #list == 0 or M.option("mine") and not mine(st, v) then return end
     local now, z, own = M.clock, v:getZ(), {}
     local px, py, seen = st.p:getX(), st.p:getY(), couldSee(n, v:getX(), v:getY(), z)
-    for _, f in ipairs(track(st, v)) do
+    for _, f in ipairs(list) do
         local e, m = f.since, M.option(SWITCH[f.kind]) and M.place(v, f)
         if m and (seen or couldSee(n, m.x, m.y, z)) then
             local dx, dy = m.x - px, m.y - py
             if dx * dx + dy * dy < range * range and (f.kind ~= "lamp" or mine(st, v)) then
                 if not e.near or now - e.near > KEEP then e.from = math.max(now, e.after) end
                 e.near, m.from = now, e.from
-                if m.from <= now then own[#own + 1] = m end -- 還在等的不畫，也不佔別張的位置
+                if m.from <= now then -- 還在等的、已經消失的不畫，也不佔別張的位置
+                    marks.any = true
+                    if not M.gone(m.from) then own[#own + 1] = m end
+                end
             end
         end
     end
@@ -162,7 +167,8 @@ Events.OnTick.Add(function()
     end
 end)
 
-function M.showing(n) return #M.layer(n).marks > 0 end -- 現在畫面上有沒有圖示
+function M.showing(n) return M.layer(n).marks.any == true end -- 現在附近有沒有要標的，淡到看不見的也算
+function M.hiding(n) return M.players[n] ~= nil and M.players[n].hidden end -- 是不是正藏著
 
 -- 隱藏或重新顯示全部圖示。只影響圖示，下車飄字與睡前提醒照常
 function M.toggle(p)

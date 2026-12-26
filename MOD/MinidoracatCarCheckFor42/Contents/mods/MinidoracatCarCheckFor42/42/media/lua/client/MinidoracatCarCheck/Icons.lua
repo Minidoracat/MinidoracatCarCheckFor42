@@ -4,7 +4,7 @@ require "MinidoracatCarCheck/Options"
 local M = MinidoracatCarCheck
 
 local LEVEL = 2.44949 -- 一層樓幾公尺（BaseVehicle.getWorldPos 的換算）
-local CLEAR, FADE, DIM = 5000, 1000, 0.4 -- 清楚幾毫秒、花幾毫秒變淡、淡到幾成
+local CLEAR, FADE = 5000, 1000 -- 清楚幾毫秒、花幾毫秒變淡
 
 -- 窗是圓牌、其他是方牌，不靠顏色也分得出來。顏色和 scripts/make_icons.py 的底色相同
 local DARK, RED, YELLOW, BLUE = { 0.09, 0.08, 0.07 }, { 0.91, 0.24, 0.11 }, { 1, 0.78, 0.12 }, { 0.12, 0.4, 0.86 }
@@ -73,10 +73,10 @@ function M.place(v, f)
     return m
 end
 
--- 牌子寬度的一半：跟著字級放大；鏡頭拉遠時跟著縮，相鄰兩扇門才不會疊在一起
+-- 牌子寬度的一半：跟著字級放大；鏡頭拉遠時跟著縮，相鄰兩扇門才不會疊在一起。玩家選的大小最後才乘，拉遠時才不會被下限吃掉
 local function halfWidth(n)
     local half = math.max(14, getTextManager():getFontHeight(UIFont.Small) * 0.74)
-    return math.max(9, math.floor(half / math.max(1, getCore():getZoom(n))))
+    return math.max(9, math.floor(M.option("size") / 100 * math.max(9, half / math.max(1, getCore():getZoom(n)))))
 end
 
 local GAP = 15 / 7 -- 並排的兩張，中心相距多少（2 剛好碰到，留一點縫）
@@ -146,20 +146,21 @@ local function draw(layer, m, a, half, left, top)
     if edge then wedge(cx, cy, m.dx, m.dy, edge - 3 * k, edge + (long - 4.5) * k, (wide - 3.5) * k, style.color, a) end
 end
 
+-- 設成看久了會消失的，已經完全看不見了
+function M.gone(from) return M.option("fade") == 0 and M.clock - from >= CLEAR + FADE end
+
 local Layer = ISUIElement:derive("MinidoracatCarCheckLayer")
 
 function Layer:render()
     if #self.marks == 0 then return end
     local n = self.playerNum
-    local p, range, half = getSpecificPlayer(n), M.option("range"), halfWidth(n)
+    local p, range, half, dim = getSpecificPlayer(n), M.option("range"), halfWidth(n), M.option("fade") / 100
     local left, top = getPlayerScreenLeft(n), getPlayerScreenTop(n)
     for _, m in ipairs(self.marks) do
         local dx, dy, age = m.x - p:getX(), m.y - p:getY(), M.clock - m.from
         local near = range - math.sqrt(dx * dx + dy * dy) -- 最後一格的距離淡出
-        if near > 0 then
-            local a = math.min(1, near) * math.max(DIM, math.min(1, 1 - (age - CLEAR) / FADE * (1 - DIM)))
-            draw(self, m, a, half, left, top)
-        end
+        local a = math.min(1, near) * math.max(dim, math.min(1, 1 - (age - CLEAR) / FADE * (1 - dim)))
+        if a > 0 then draw(self, m, a, half, left, top) end
     end
 end
 
