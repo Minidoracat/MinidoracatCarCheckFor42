@@ -35,6 +35,7 @@
 📖 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=XXXX]詳しい説明：アイコンの意味、設定、既知の制限[/url]（英語）
 
 [h2]📦 任意MODと対応言語[/h2]
+任意：[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3789836701]Minidoracat UI Library[/url]（設定を自動でバックアップし、ゲームに消されたら元に戻す）
 対応言語：繁體中文、简体中文、English、日本語、한국어、Русский、Español、Português、Türkçe、Français、Polski、Deutsch（翻訳の間違いはご報告ください）
 
 🔗 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3809297109]Minidoracat 全シリーズ[/url]｜[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3855020552]作者のサーバーのMODコレクション[/url]（台湾ホスト・PVE 専用）

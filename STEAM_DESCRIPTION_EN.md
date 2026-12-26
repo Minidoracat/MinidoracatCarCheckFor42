@@ -35,6 +35,7 @@ An optional sound for the light reminder; a hotkey of your choice to hide the ic
 📖 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=XXXX]Full guide: what each icon means, settings, known limits[/url]
 
 [h2]📦 Optional mods and languages[/h2]
+Optional: [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3789836701]Minidoracat UI Library[/url] (backs up your settings and restores them if the game wipes them)
 Languages: 繁體中文, 简体中文, English, 日本語, 한국어, Русский, Español, Português, Türkçe, Français, Polski, Deutsch (please report any translation issues)
 
 🔗 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3809297109]All Minidoracat mods[/url] | [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3855020552]Mod collection of the author's server[/url] (hosted in Taiwan, pure PVE)

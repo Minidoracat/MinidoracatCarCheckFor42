@@ -116,6 +116,11 @@ https://steamcommunity.com/sharedfiles/filedetails/?id=XXXX
 [*] 看一下是不是按過「隱藏」：對車按右鍵 →「車門車燈提醒」，裡面是「顯示車門車燈圖示」就是藏著。
 [*] 看一下設定裡那一項有沒有關掉、有沒有打開「只提醒自己的車」。
 [/list]
+[h3]設定變回預設值了，怎麼辦？[/h3]
+[list]
+[*] 在主選單的選項按「套用」時，遊戲有時會把所有 MOD 的設定一起清空，要重新設定一次。
+[*] 不想再遇到，可以加裝 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3789836701]Minidoracat UI Library[/url]（選裝）：會自動備份本 MOD 的設定，被清空後，下次進遊戲就補回。
+[/list]
 [h3]MOD 車也能用嗎？[/h3]
 [list]
 [*] 可以，照每台車自己的門窗來判斷。開遊戲試過 11 種 MOD 車，有皮卡、跑車、軍卡、半掛車、露營車和戰車。

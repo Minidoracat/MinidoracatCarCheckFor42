@@ -14,6 +14,7 @@ Project Zomboid Build 42 MOD。
 - 車輛環狀選單（V）或對車按右鍵，可以先把圖示藏起來，下次下車自動恢復；也能自己設快捷鍵
 - 兩個選單裡都有「設定」，點了直接打開「選項 → 模組」的設定頁，關掉就回到遊戲
 - 每一項都能關，也可以只提醒自己的車；顯示距離、圖示大小、變淡程度都能調
+- 選裝 [Minidoracat UI Library](https://steamcommunity.com/sharedfiles/filedetails/?id=3789836701)：自動備份設定，被遊戲清空時補回
 - 圖示與設定只影響自己的畫面，不寫存檔；多人時由伺服器加進 MOD 清單
 
 ## 安裝

@@ -116,6 +116,11 @@ https://steamcommunity.com/sharedfiles/filedetails/?id=XXXX
 [*] Check whether icons are hidden: right-click a car → "Car Door & Light Check"; if you see "Show door and light icons" there, they are.
 [*] Check the settings: this kind may be turned off, or "Doors and windows: only my cars" turned on.
 [/list]
+[h3]My settings went back to default. What now?[/h3]
+[list]
+[*] Pressing APPLY in the main menu's options can make the game wipe the settings of every mod. You have to set them again.
+[*] To avoid it, add [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3789836701]Minidoracat UI Library[/url] (optional): it backs up this mod's settings and, if they get wiped, brings them back the next time you enter the game.
+[/list]
 [h3]Does it work with vehicle mods?[/h3]
 [list]
 [*] Yes, it goes by each vehicle's own doors and windows. Tried in game with 11 modded vehicles, including a pickup, a sports car, an army truck, a semi with its trailer, a motorhome and tanks.

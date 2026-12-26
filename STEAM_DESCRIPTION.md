@@ -35,6 +35,7 @@
 📖 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=XXXX]完整說明：每種圖示的意思、設定、已知限制[/url]
 
 [h2]📦 選裝與語言[/h2]
+選裝：[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3789836701]Minidoracat UI Library[/url]（自動備份設定，被遊戲清空時補回）
 介面語言：繁體中文、简体中文、English、日本語、한국어、Русский、Español、Português、Türkçe、Français、Polski、Deutsch（翻譯有問題請回報）
 
 🔗 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3809297109]Minidoracat 全系列收藏[/url]｜[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3855020552]作者的伺服器 MOD 合集[/url]（台灣主機、純 PVE）
