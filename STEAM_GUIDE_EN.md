@@ -43,7 +43,7 @@ https://steamcommunity.com/sharedfiles/filedetails/?id=XXXX
 [*] [b]Never shown[/b]: through walls, on other floors, on cars that are moving, or while you sleep.
 [/list]
 === 🧰 Lights Left On
-{{img:lamp-en.jpg}}
+{{img:lamp-en.gif}}
 [i]Out of the car with the engine off and the lights on: a line over your head and an icon on the front of the car.[/i]
 [list]
 [*] [b]Said once each time you get out[/b]: the line appears once; the blue icon on the car shows whenever you are within 6 tiles, until the lights are off.
@@ -61,7 +61,8 @@ https://steamcommunity.com/sharedfiles/filedetails/?id=XXXX
 [*] [b]The trunk[/b]: not listed. Zombies cannot reach a seat from there.
 [/list]
 === 🧰 Hiding the Icons
-{{img:menu-en.jpg}}
+{{img:menu-en.gif}}
+[i]Next to a car, press V and pick "Car Door & Light Check" → "Hide all door and light icons": every icon goes away.[/i]
 [list]
 [*] [b]V menu[/b]: press V in a car, or next to one while facing it, and pick "Car Door & Light Check" → "Hide all door and light icons". The "Car Door & Light Check" entry is only there when icons are showing nearby; while they are hidden, it has "Show door and light icons" inside instead.
 [*] [b]Right-click a car[/b]: "Car Door & Light Check" is there too, with the same switch. Burnt-out and smashed wrecks do not have it, and neither does the car you are sitting in; use the V menu there.

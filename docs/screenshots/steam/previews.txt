@@ -1,0 +1,6 @@
+gif/door-icons.gif
+gif/lamp-en.gif
+en/icons-en.jpg
+en/sleep-en.jpg
+gif/menu-en.gif
+en/options-en.jpg

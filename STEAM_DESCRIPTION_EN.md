@@ -10,6 +10,7 @@ Required: no other mods | Single player and multiplayer | Can be added or remove
 A door left open or missing, a window rolled down or without glass, an open trunk: each gets an icon whose tip points at the spot. Red is for doors, yellow for windows and the trunk. The side hidden behind the car is covered too: its icon sits on the roof and points that way.
 
 [h3]A reminder when you leave the lights on[/h3]
+{{img:lamp-en.gif}}
 Get out with the engine off and the lights still on, and a line pops up over your head, with an icon on the front of the car. Only for cars you have sat in or have the key to.
 
 [h3]One last check before you sleep in a car[/h3]
