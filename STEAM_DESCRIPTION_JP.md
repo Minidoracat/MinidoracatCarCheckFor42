@@ -43,5 +43,5 @@
 💬 [url=https://github.com/Minidoracat/MinidoracatCarCheckFor42/issues]不具合の報告（GitHub）[/url]｜[url=https://discord.gg/Gur2V67]Discord[/url]
 ☕ 役に立ったら、このページで 👍 をお願いします。MODはずっと無料です。[url=https://ko-fi.com/minidoracat]コーヒーをおごる[/url]こともできます。
 
-Workshop ID: XXXX
+Workshop ID: 3864381094
 Mod ID: MinidoracatCarCheckFor42

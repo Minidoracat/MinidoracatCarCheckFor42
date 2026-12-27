@@ -1,4 +1,5 @@
 version=1
+id=3864381094
 title=[B42] Car Door & Light Check by Minidoracat
 description=[b]See at a glance which car door or window you left open, and get a reminder when you leave the lights on.[/b]
 description=
@@ -45,7 +46,7 @@ description=🔗 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=380
 description=💬 [url=https://github.com/Minidoracat/MinidoracatCarCheckFor42/issues]Report a problem (GitHub)[/url] | [url=https://discord.gg/Gur2V67]Discord[/url]
 description=☕ If it helps, please leave a 👍 on this page. The mod is always free; you can also [url=https://ko-fi.com/minidoracat]buy me a coffee[/url].
 description=
-description=Workshop ID: XXXX
+description=Workshop ID: 3864381094
 description=Mod ID: MinidoracatCarCheckFor42
-tags=Build 42;Vehicles;QoL;Multiplayer
+tags=Build 42;Multiplayer;Vehicles;QoL
 visibility=public

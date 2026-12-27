@@ -6,7 +6,7 @@
 [b]English version:[/b] [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3864377533]Minidoracat Car Door & Light Check Mod Guide[/url]
 
 MOD 本體（Steam Workshop）：
-https://steamcommunity.com/sharedfiles/filedetails/?id=XXXX
+https://steamcommunity.com/sharedfiles/filedetails/?id=3864381094
 [list]
 [*] [b]需要[/b]：目前的 Build 42 穩定版。不需要其他 MOD。
 [*] [b]多人遊戲[/b]：伺服器的 MOD 清單要加上本 MOD。圖示、隱藏和設定都只影響自己的畫面。

@@ -19,7 +19,7 @@ Project Zomboid Build 42 MOD。
 
 ## 安裝
 
-- Steam Workshop：（首次上傳後補上連結）
+- Steam Workshop：https://steamcommunity.com/sharedfiles/filedetails/?id=3864381094
 - 手動安裝：把 `MOD/MinidoracatCarCheckFor42/Contents/mods/MinidoracatCarCheckFor42` 複製到 `%USERPROFILE%\Zomboid\mods\` 並將資料夾改名為 `MinidoracatCarCheckFor42`
 
 ## 開發

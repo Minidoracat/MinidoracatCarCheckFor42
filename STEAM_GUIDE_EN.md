@@ -6,7 +6,7 @@
 [b]繁體中文版：[/b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3864377499]Minidoracat Car Door & Light Check 完整說明[/url]
 
 The mod (Steam Workshop):
-https://steamcommunity.com/sharedfiles/filedetails/?id=XXXX
+https://steamcommunity.com/sharedfiles/filedetails/?id=3864381094
 [list]
 [*] [b]Requires[/b]: the current stable Build 42. No other mods.
 [*] [b]Multiplayer[/b]: the server has to have this mod in its mod list. Icons, hiding and settings only affect your own screen.
