@@ -7,7 +7,7 @@ Required: no other mods | Single player and multiplayer | Can be added or remove
 
 [h2]✨ Highlights[/h2]
 [h3]Walk up and see which door is open[/h3]
-A door left open or missing, a window rolled down or without glass, an open trunk: each gets an icon whose tip points at the spot. Red is for doors, yellow for windows and the trunk. The side hidden behind the car is covered too: its icon sits on the roof and points that way.
+On vanilla cars, an open door looks just like a closed one. A door left open or missing, a window rolled down or without glass, an open trunk: each gets an icon whose tip points at the spot. Red is for doors, yellow for windows and the trunk. The side hidden behind the car is covered too: its icon sits on the roof and points that way.
 
 [h3]A reminder when you leave the lights on[/h3]
 {{img:lamp-en.gif}}
