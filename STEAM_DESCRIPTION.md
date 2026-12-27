@@ -1,6 +1,6 @@
 [b]下車後一眼看出哪扇車門、車窗沒關，車燈忘了關也會提醒。[/b]
 
-{{img:door-icons.gif}}
+[img]https://images.steamusercontent.com/ugc/17660512609470150201/278D67669B870418C4E5C81D8BEE19F444F242E7/[/img]
 [i]沒關好的門窗浮出小圖示，關上就消失。[/i]
 
 必裝：不需要其他 MOD｜單人、多人都能用｜中途加入、移除都可以
@@ -10,7 +10,7 @@
 原版車的車門開著，看起來跟關著一樣。車門開著或整扇不見、車窗沒搖上或沒有玻璃、後車廂沒關，都會浮出圖示，尖角指著那一扇。紅色是車門，黃色是車窗和後車廂。被車身擋住的那一側也有：圖示放在車頂，往那邊指。
 
 [h3]車燈忘了關會提醒[/h3]
-{{img:lamp-zh.gif}}
+[img]https://images.steamusercontent.com/ugc/15685045897770803233/E49EC230F55DC4515727D48E9AB2F485F5971714/[/img]
 熄火下車後車燈還亮著，頭上會飄一行字，車頭也有圖示。只提醒你坐過、或身上有鑰匙的車。
 
 [h3]在車上睡覺前再說一次[/h3]
@@ -33,7 +33,7 @@
 
 [h2]➕ 還有這些[/h2]
 車燈提醒可以加一聲提示音；可以自己設快捷鍵隱藏圖示；圖示變多淡、要不要看久了就消失都能調；中間隔著牆就不顯示；貨車的貨廂門也會標。
-📖 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=XXXX]完整說明：每種圖示的意思、設定、已知限制[/url]
+📖 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3864377499]完整說明：每種圖示的意思、設定、已知限制[/url]
 
 [h2]📦 選裝與語言[/h2]
 選裝：[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3789836701]Minidoracat UI Library[/url]（自動備份設定，被遊戲清空時補回）

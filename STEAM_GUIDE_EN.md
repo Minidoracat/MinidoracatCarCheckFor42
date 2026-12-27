@@ -1,8 +1,9 @@
+<!-- 指南網址：https://steamcommunity.com/sharedfiles/filedetails/?id=3864377533 -->
 <!-- Steam 指南稿源（英文）：MOD 的完整說明以本指南為準，簡介只放摘要。格式、版面與同步方式見 pz-family-docs/release.md「完整說明：Steam 指南」 -->
 <!-- 標題：📖 Minidoracat Car Door & Light Check Mod Guide: Icons and Settings -->
 <!-- 摘要：Illustrated guide to the Car Door & Light Check mod: what each icon means, when icons show, the reminders for lights and before sleeping, how to hide icons, settings and known limits. -->
 === 🚀 Quick Start
-[b]繁體中文版：[/b][url=XXXX]Minidoracat Car Door & Light Check 完整說明[/url]
+[b]繁體中文版：[/b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3864377499]Minidoracat Car Door & Light Check 完整說明[/url]
 
 The mod (Steam Workshop):
 https://steamcommunity.com/sharedfiles/filedetails/?id=XXXX

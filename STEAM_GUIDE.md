@@ -1,8 +1,9 @@
+<!-- 指南網址：https://steamcommunity.com/sharedfiles/filedetails/?id=3864377499 -->
 <!-- Steam 指南稿源（繁中）：MOD 的完整說明以本指南為準，簡介只放摘要。格式、版面與同步方式見 pz-family-docs/release.md「完整說明：Steam 指南」 -->
 <!-- 標題：📖 Minidoracat Car Door & Light Check MOD 完整說明：圖示與設定 -->
 <!-- 摘要：車門車燈提醒 MOD 的圖文說明：每種圖示代表什麼、什麼時候顯示、車燈忘了關與睡覺前的提醒、怎麼隱藏圖示、設定與已知限制。 -->
 === 🚀 快速上手
-[b]English version:[/b] [url=XXXX]Minidoracat Car Door & Light Check Mod Guide[/url]
+[b]English version:[/b] [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3864377533]Minidoracat Car Door & Light Check Mod Guide[/url]
 
 MOD 本體（Steam Workshop）：
 https://steamcommunity.com/sharedfiles/filedetails/?id=XXXX

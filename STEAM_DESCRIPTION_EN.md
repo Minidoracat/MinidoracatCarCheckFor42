@@ -1,6 +1,6 @@
 [b]See at a glance which car door or window you left open, and get a reminder when you leave the lights on.[/b]
 
-{{img:door-icons.gif}}
+[img]https://images.steamusercontent.com/ugc/17660512609470150201/278D67669B870418C4E5C81D8BEE19F444F242E7/[/img]
 [i]Icons pop up on every door and window left open, and go away when you close it.[/i]
 
 Required: no other mods | Single player and multiplayer | Can be added or removed mid-save
@@ -10,7 +10,7 @@ Required: no other mods | Single player and multiplayer | Can be added or remove
 On vanilla cars, an open door looks just like a closed one. A door left open or missing, a window rolled down or without glass, an open trunk: each gets an icon whose tip points at the spot. Red is for doors, yellow for windows and the trunk. The side hidden behind the car is covered too: its icon sits on the roof and points that way.
 
 [h3]A reminder when you leave the lights on[/h3]
-{{img:lamp-en.gif}}
+[img]https://images.steamusercontent.com/ugc/11459384393361048175/60D617FD12A6372A13D9494832C2664DE0DCBA58/[/img]
 Get out with the engine off and the lights still on, and a line pops up over your head, with an icon on the front of the car. Only for cars you have sat in or have the key to.
 
 [h3]One last check before you sleep in a car[/h3]
@@ -33,7 +33,7 @@ The window that asks if you want to sleep also lists what is still open. The doo
 
 [h2]➕ Also included[/h2]
 An optional sound for the light reminder; a hotkey of your choice to hide the icons; how far they fade, or whether they disappear after a while, is up to you; no icons through walls; cargo doors on vans and trucks are marked too.
-📖 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=XXXX]Full guide: what each icon means, settings, known limits[/url]
+📖 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3864377533]Full guide: what each icon means, settings, known limits[/url]
 
 [h2]📦 Optional mods and languages[/h2]
 Optional: [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3789836701]Minidoracat UI Library[/url] (backs up your settings and restores them if the game wipes them)
