@@ -3,8 +3,8 @@ require "MinidoracatCarCheck/Options"
 local M = MinidoracatCarCheck
 
 -- 座位旁的門和它的窗以外還要看的零件，每種車只找一次
--- cargo 後車廂、貨廂、側門。MOD 車各取各的名字，所以收名字有 Door 或 Hatch 的；引擎蓋不算，
---       有 Armor 的也不算（有些車拿「門」來做可拆的裝甲片）
+-- cargo 後車廂、貨廂、側門。MOD 車各取各的名字，所以收名字有 Door 或 Hatch 的；引擎蓋另外看，
+--       有 Armor 的不算（有些車拿「門」來做可拆的裝甲片）
 -- glass 沒有裝在座位門上的側窗（原版 SmallCar、OffRoad 的後側窗）。擋風玻璃不算；撞爛的廢車沒有座位，窗全是破的，也不算；
 --       沒寫位置的不是真的窗（有些戰車 MOD 拿「窗」做砲塔、履帶的動畫）
 local others = {}
@@ -31,7 +31,7 @@ end
 
 -- 沒關好的地方 { { part = 哪個零件, kind = 哪一種 }, ... }。門和窗分開列：門開著時，它的窗也可能是破的。
 -- 門上的窗回的是門，沒有門的側窗回窗自己
--- open 門開著、missing 整扇不見、down 窗沒搖上、broken 窗沒有玻璃、rear 後車廂或貨廂的門開著
+-- open 門開著、missing 整扇不見、down 窗沒搖上、broken 窗沒有玻璃、rear 後車廂或貨廂的門開著、hood 引擎蓋開著
 function M.faults(v)
     local out, seen = {}, {}
     local function add(part, kind) out[#out + 1] = { part = part, kind = kind } end
@@ -65,6 +65,8 @@ function M.faults(v)
         local part = v:getPartById(id)
         if part:getDoor():isOpen() and not part:isInventoryItemUninstalled() then add(part, "rear") end
     end
+    local hood = v:getPartById("EngineDoor") -- MOD 車也都叫這個名字。撞爛的廢車開不走也修不了，不算
+    if hood and hood:getDoor() and hood:getDoor():isOpen() and not hood:isInventoryItemUninstalled() and not v:isBurntOrSmashed() then add(hood, "hood") end
     return out
 end
 

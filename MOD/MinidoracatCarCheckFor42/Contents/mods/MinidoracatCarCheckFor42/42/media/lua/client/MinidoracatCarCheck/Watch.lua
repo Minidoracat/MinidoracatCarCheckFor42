@@ -11,8 +11,8 @@ local WAIT = 3000 -- 看著它打開的門，開多久才算忘了關：正常�
 local GLOW, PATIENCE = 1500, 5000 -- 下車後車燈要連續亮多久才說、最多等多久
 local STILL = 0.8 -- 時速低於這個算停著，沿用 BaseVehicle.isStopped 的車速門檻
 
-local SWITCH = { open = "doors", missing = "doors", rear = "doors", down = "windows", broken = "windows", lamp = "lights" }
-local BRIEF = { open = true, rear = true, lamp = true } -- 正常使用也會短暫出現的，要等 WAIT（有些 MOD 車上鎖會閃頭燈）
+local SWITCH = { open = "doors", missing = "doors", rear = "doors", hood = "hood", down = "windows", broken = "windows", lamp = "lights" }
+local BRIEF = { open = true, rear = true, hood = true, lamp = true } -- 正常使用也會短暫出現的，要等 WAIT（有些 MOD 車上鎖會閃頭燈）
 
 M.clock = 0 -- 遊戲沒有暫停的時間
 M.players = {}
@@ -77,6 +77,14 @@ local function couldSee(n, x, y, z)
     return sq and sq:isCouldSee(n)
 end
 
+-- 自己正在弄哪台車：手上的動作對著的那台（原版開關引擎蓋、修引擎、拆裝零件的動作都記著），正走過去的那台，或保養視窗在看的那台
+local function working(p)
+    local job, ui = ISTimedActionQueue.getTimedActionQueue(p).queue[1], getPlayerMechanicsUI(p:getPlayerNum())
+    if job and job.vehicle then return job.vehicle end
+    if job and job.Type == "ISPathFindAction" and job.goal[1] == "VehicleArea" then return job.goal[2] end
+    return ui and ui:isReallyVisible() and ui.vehicle
+end
+
 -- 記住這台車每一處是什麼時候開始沒關好的，回 { { part, kind, since = 那筆紀錄 }, ... }
 local function track(st, v)
     local car, list = touch(st, v), M.faults(v)
@@ -88,6 +96,9 @@ local function track(st, v)
         local id = f.part:getId() .. f.kind
         f.since = old[id] or { after = car.known and BRIEF[f.kind] and M.clock + WAIT or M.clock }
         car.faults[id] = f.since
+        if f.kind == "hood" and v == st.busy then -- 修車時引擎蓋本來就要開著：弄完才開始算，也從清楚開始
+            f.since.after, f.since.near = M.clock + WAIT, nil
+        end
     end
     car.known = true
     return list
@@ -143,9 +154,11 @@ local function watch(n, p, look)
     remind(st)
     local now = M.clock
     if st.riding and st.riding:getCurrentAbsoluteSpeedKmHour() >= STILL then st.movedAt = now end
+    st.busy = working(p)
     if st.hidden or p:isAsleep() or (st.riding and now - st.movedAt < SETTLE) then
         layer.marks = {}
         if st.riding then track(st, st.riding) end -- 不畫也要記：途中開關過的門，才不會沿用舊的時間
+        if st.busy and st.busy ~= st.riding then track(st, st.busy) end -- 藏著圖示修車，弄完馬上叫回來，引擎蓋一樣要等
     else
         layer.marks = scan(n, st)
     end

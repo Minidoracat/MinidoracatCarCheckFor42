@@ -3,7 +3,7 @@
 
     uv run --with pillow scripts/make_icons.py
 
-門、後車廂、車燈是方牌，窗是圓牌；指向門的尖角由 Icons.lua 畫，底色要和那邊的 RED／YELLOW／BLUE 相同。
+門、後車廂、引擎蓋、車燈是方牌，窗是圓牌；指向門的尖角由 Icons.lua 畫，底色要和那邊的 RED／YELLOW／BLUE 相同。
 """
 import math
 from pathlib import Path
@@ -34,6 +34,14 @@ def door(d, ink, hole):
     d.rectangle([37 * S, 36 * S, 46 * S, 40 * S], fill=hole)
 
 
+def hood(d, ink, hole):  # 車頭側面、朝左，引擎蓋往上掀。車身切到牌子右緣
+    d.polygon(sc([(9, 52), (9, 41), (13, 38), (34, 36), (43, 21), (57, 21), (57, 52)]), fill=ink)
+    d.polygon(sc([(41, 35), (47, 25), (57, 25), (57, 35)]), fill=hole)
+    d.ellipse([14 * S, 41 * S, 34 * S, 61 * S], fill=hole)
+    d.ellipse([17.5 * S, 44.5 * S, 30.5 * S, 57.5 * S], fill=ink)
+    d.polygon(sc([(33, 32), (36, 26), (17, 9), (10, 11), (11, 15)]), fill=ink)
+
+
 def gear(d, ink, hole):  # 八個齒，外緣略窄
     d.ellipse([16 * S, 16 * S, 48 * S, 48 * S], fill=ink)
     for i in range(8):
@@ -55,6 +63,10 @@ save(red, "open")
 im, d = badge(YELLOW)
 door(d, DARK, YELLOW)
 save(im, "rear")
+
+im, d = badge(YELLOW)
+hood(d, DARK, YELLOW)
+save(im, "hood")
 
 im, d = badge(BLUE)  # 儀表板的車燈符號
 d.pieslice([10 * S, 14 * S, 54 * S, 50 * S], -90, 90, fill=WHITE)

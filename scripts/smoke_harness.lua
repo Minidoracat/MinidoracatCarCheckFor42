@@ -40,7 +40,7 @@ local function text(id, a) return (TEXT["UI_MinidoracatCarCheck_" .. id]:gsub("%
 -- 上下車區：x 正＝車左、y 正＝車頭、寬、長（公尺）
 local AREAS = {
     DoorFrontLeft = { 1.1, 0.2, 0.6, 0.6 }, DoorFrontRight = { -1.1, 0.2, 0.6, 0.6 }, DoorRearLeft = { 1.1, -0.6, 0.6, 0.6 }, DoorRearRight = { -1.1, -0.6, 0.6, 0.6 },
-    EngineDoor = { 0, 2.6, 0.9, 0.5 }, HeadlightLeft = { 0.4, 2.6, 0.9, 0.5 }, HeadlightRight = { -0.4, 2.6, 0.9, 0.5 }, HeadlightRearLeft = { 0.4, -2.6, 0.9, 0.5 },
+    Engine = { 0, 2.6, 0.9, 0.5 }, HeadlightRearLeft = { 0.4, -2.6, 0.9, 0.5 }, -- 原版的引擎蓋、前燈、前擋風玻璃都寫同一塊
     TrunkDoor = { 0, -2.6, 0.9, 0.5 }, DoorRear = { 0, -7.4, 0.9, 0.5 }, RKCBRTroopHatch = { 0, -2.6, 0.9, 0.5 }, R32DoorFrontLeftArmor = { 1.1, 0.2, 0.6, 0.6 },
     TireRearLeft = { 1.1, -1.3, 0.6, 0.6 }, TireRearRight = { -1.1, -1.3, 0.6, 0.6 },
 }
@@ -51,7 +51,7 @@ local OFFROAD = { name = "Base.OffRoad", doors = SMALL.doors, loose = SMALL.loos
     TireRearLeft = { 1.19, -0.98, 0.86, 0.86 }, TireRearRight = { -1.19, -0.98, 0.86, 0.86 }, TrunkDoor = { 0, -2.09, 1.52, 0.86 } } }
 
 local function boot(opt)
-    local G = { now = 5000000, events = {}, ui = {}, draws = {}, polys = {}, halos = {}, sounds = {}, cars = {}, players = {}, data = {}, menus = {}, keyChecks = 0,
+    local G = { now = 5000000, events = {}, ui = {}, draws = {}, polys = {}, halos = {}, sounds = {}, cars = {}, players = {}, data = {}, jobs = {}, menus = {}, keyChecks = 0,
         zoom = 1, font = opt.font or 19, speed = 1, menuOpen = false, menuKey = 1, visible = function() return true end }
     local env = setmetatable({}, { __index = _G })
     env.next, env.xpcall = false, false -- Kahlua 沒有
@@ -90,6 +90,7 @@ local function boot(opt)
         getPartCount = function(s) return #s.order end, getPartByIndex = function(s, i) return s.order[i + 1] end,
         getLightCount = function(s) return #s.lamps end, getLightByIndex = function(s, i) return s.lamps[i + 1] end, getHeadlightsOn = function(s) return s.switch end,
         isEngineRunning = function(s) return s.engine end, isAlarmActive = function(s) return s.alarm end, getKeyId = function(s) return s.key end,
+        isBurntOrSmashed = function(s) return s.name:find("Burnt") ~= nil or s.name:find("Smashed") ~= nil end,
         isRemovedFromWorld = function(s) return s.gone end, getDriver = function(s) return s.seats[0] end, getSeat = function(s, p) for i, who in pairs(s.seats) do if who == p then return i end end return -1 end,
         getCurrentAbsoluteSpeedKmHour = function(s) return s.speed end, getWorldPos = function(s, x, _, y, out) out.a, out.b = s.x + x * s.hy + y * s.hx, s.y - x * s.hx + y * s.hy; return out end,
     })
@@ -111,15 +112,15 @@ local function boot(opt)
             if not alone then glass.parent = add(id, { door = Door{ open = false }, child = glass }) end
         end
         for _, id in ipairs({ "Windshield", "WindshieldRear" }) do
-            local glass = add(id, { area = "EngineDoor" })
+            local glass = add(id, { area = "Engine" })
             glass.window = Window{ open = false, hp = 100, part = glass }
         end
-        for _, id in ipairs({ "TrunkDoor", "EngineDoor", table.unpack(o.extra or {}) }) do add(id, { door = Door{ open = false } }) end
+        for _, id in ipairs({ "TrunkDoor", "EngineDoor", table.unpack(o.extra or {}) }) do add(id, { door = Door{ open = false }, area = id == "EngineDoor" and "Engine" }) end
         for _, id in ipairs(o.sham or {}) do -- 戰車 MOD 拿「窗」做動畫的零件，沒寫位置
             local part = add(id, { area = "none" })
             part.window = Window{ open = false, hp = 0, part = part }
         end
-        for _, id in ipairs({ "HeadlightLeft", "HeadlightRight", "HeadlightRearLeft" }) do v.lamps[#v.lamps + 1] = add(id, { light = Light{ on = false } }) end
+        for _, id in ipairs({ "HeadlightLeft", "HeadlightRight", "HeadlightRearLeft" }) do v.lamps[#v.lamps + 1] = add(id, { light = Light{ on = false }, area = id ~= "HeadlightRearLeft" and "Engine" }) end
         function v.lit(on) -- 坐過駕駛座的車，燈泡會跟著開關走
             v.switch = on
             for _, p in ipairs(v.lamps) do p.light.on = on end
@@ -141,7 +142,8 @@ local function boot(opt)
         setJoypadIgnoreAimUntilCentered = function() end })
     function G.join(n, x, y)
         G.players[n] = Player{ n = n, x = x or 102, y = y or 100, z = 0, vehicle = false, dead = false, asleep = false, bag = Bag{ items = {} } }
-        G.data[n] = {}
+        G.data[n] = { mechanicsUI = { up = false, isReallyVisible = function(s) return s.up end } } -- 原版一進遊戲就先建好這個視窗，藏著
+        G.jobs[n] = { queue = {} }
         return G.players[n]
     end
     function G.enter(p, v, seat) p.vehicle, v.seats[seat or 0], p.x, p.y = v, p, v.x, v.y end
@@ -153,6 +155,11 @@ local function boot(opt)
     env.getSpecificPlayer = function(n) return G.players[n] end
     env.getNumActivePlayers = function() local n = 0; while G.players[n] do n = n + 1 end; return n end
     env.getPlayerData = function(n) return G.data[n] end
+    env.getPlayerMechanicsUI = function(n) return not G.players[n].dead and G.data[n].mechanicsUI or nil end
+    env.ISTimedActionQueue = { getTimedActionQueue = function(p) return G.jobs[p.n] end }
+    function G.mechanics(v, n) local ui = G.data[n or 0].mechanicsUI; ui.up, ui.vehicle = v ~= nil, v or ui.vehicle end -- 開保養視窗；不給車就是關掉，原版關掉後還記著是哪台
+    function G.job(v, n) G.jobs[n or 0].queue = v and { { Type = "ISRepairEngine", vehicle = v } } or {} end -- 手上正在對哪台車做事
+    function G.walk(...) G.jobs[0].queue = { { Type = "ISPathFindAction", goal = { ... } } } end -- 正走去哪：原版只寫在 goal 裡
     local Square = class("IsoGridSquare", { isCouldSee = function(s, n) return G.visible(s.x, s.y, n) end })
     env.getCell = function()
         return class("IsoCell", { getGridSquare = function(_, x, y) return Square{ x = math.floor(x), y = math.floor(y) } end,
@@ -349,7 +356,7 @@ local function boot(opt)
     end
     for _, f in ipairs({ "Faults", "Icons", "Menus", "Options", "Watch" }) do env.require("MinidoracatCarCheck/" .. f) end -- 遊戲照字母順序載入
     for id, v in pairs(G.preset or {}) do assert(options[id], id).value = v end
-    G.options, G.menu = options, Menu
+    G.options, G.menu, G.toggle = options, Menu, env.MinidoracatCarCheck.toggle
     env.MinidoracatUI = opt.ui -- 沒有寫 require=，框架可能排在我們後面才載入
     fire("OnGameBoot")
 
@@ -481,7 +488,14 @@ end
 same(icons(open("TrunkDoor")), "rear", "後車廂開著")
 same(icons(function(v) open("TrunkDoor")(v); v.part.TrunkDoor.item = false end), "", "後車廂蓋拆掉不標")
 same(icons(function(v) open("TrunkDoor")(v); v.part.TrunkDoor.item, v.part.TrunkDoor.itemType = false, false end), "rear", "本來就拆不下來的貨廂門（沒有對應物品）開著要標")
-same(icons(open("EngineDoor")), "", "引擎蓋不標")
+same(icons(open("EngineDoor")), "hood", "引擎蓋開著")
+same(icons(function(v) open("EngineDoor")(v); open("TrunkDoor")(v) end), "hood rear", "引擎蓋和後車廂都開著：兩張不同的圖")
+same(icons(function(v) open("EngineDoor")(v); v.part.EngineDoor.item = false end), "", "引擎蓋被拆掉不標")
+same(icons(function(v) open("EngineDoor")(v); v.part.EngineDoor.item, v.part.EngineDoor.itemType = false, false end), "hood", "本來就拆不下來的引擎蓋（沒有對應物品）開著要標")
+same(icons(function(v) v.part.EngineDoor = nil end), "", "沒有引擎蓋的車：不出錯")
+same(icons(function(v) v.part.EngineDoor.door = false end), "", "引擎蓋不是門的車：不出錯")
+same(icons(function(v) open("EngineDoor")(v); v.part.EngineDoor.area = "沒寫" end), "", "引擎蓋沒寫位置的車（原版郵務車）：畫不出來，不出錯")
+for _, name in ipairs({ "Base.CarNormalSmashedFront", "Base.CarNormalBurnt" }) do same(icons(open("EngineDoor"), { car = { name = name, doors = {} } }), "", "廢車的引擎蓋不標：" .. name) end
 same(icons(open("RKCBRTroopHatch"), { car = { name = "Base.Bradley", extra = { "RKCBRTroopHatch" } } }), "rear", "MOD 車的艙門（名字有 Hatch）")
 same(icons(open("R32DoorFrontLeftArmor"), { car = { name = "Base.Gtr", extra = { "R32DoorFrontLeftArmor" } } }), "", "MOD 車拿門做的裝甲片不標")
 same(icons(open("DoorFrontRight"), { car = { doors = { "DoorFrontLeft", "DoorFrontRight", "DoorFrontRight" } } }), "open", "兩個座位共用一扇門：只標一次")
@@ -493,6 +507,8 @@ same(icons(function(v)
 end), "open", "找不到上下車區的門：只少那一個")
 same(icons(open("DoorFrontRight"), { options = { doors = false } }), "", "關掉車門選項")
 same(icons(open("TrunkDoor"), { options = { doors = false } }), "", "關掉車門選項，後車廂也不標")
+same(icons(open("EngineDoor"), { options = { doors = false } }), "hood", "關掉車門選項，引擎蓋照樣標")
+same(icons(function(v) open("EngineDoor")(v); open("TrunkDoor")(v); open("DoorFrontRight")(v) end, { options = { hood = false } }), "open rear", "關掉引擎蓋選項：只少引擎蓋")
 same(icons(function(v) v.part.WindowFrontRight.window.open = true end, { options = { windows = false } }), "", "關掉車窗選項")
 
 print("距離與視線")
@@ -618,6 +634,113 @@ do
     v.part.WindowFrontRight.window.open = true
     G.run(300)
     same(G.see(), "down open", "窗搖下馬上標，不用等")
+end
+
+print("引擎蓋：自己在弄的車先不提醒")
+do
+    -- 從現在起過多久才出現（每 50 毫秒看一次，最多 8 秒）
+    local function wait(G, n)
+        for t = 50, 8000, 50 do
+            G.run(50)
+            if G.see(n) == "hood" then return t end
+        end
+    end
+    local function three(ms, label) check(ms and ms >= 2850 and ms <= 3300, label .. "（" .. tostring(ms) .. " 毫秒）") end
+    local G, v = scene()
+    open("EngineDoor")(v)
+    three(wait(G), "沒在弄車，看著引擎蓋被打開：3 秒後標")
+    same(G.alpha("hood"), 1, "出現時是清楚的")
+
+    -- 原版的順序：動作掀開引擎蓋 → 開保養視窗 → 關視窗
+    G, v = scene()
+    G.job(v)
+    open("EngineDoor")(v)
+    G.run(4200)
+    same(G.see(), "", "正在開引擎蓋、修引擎：不標")
+    G.mechanics(v)
+    G.job()
+    G.run(60000)
+    same(G.see(), "", "保養視窗開著 1 分鐘：不標")
+    G.mechanics()
+    three(wait(G), "關掉視窗、引擎蓋還開著：3 秒後標")
+    G.run(7000)
+    same(G.alpha("hood"), 0.4, "（對照）看久了變淡")
+    G.job(v)
+    G.run(300)
+    same(G.see(), "", "又開始弄這台車：馬上收起來")
+    G.job()
+    three(wait(G), "弄完還開著：再等 3 秒")
+    same(G.alpha("hood"), 1, "再出現時是清楚的")
+    G.walk("VehicleArea", v, "Engine")
+    G.run(300)
+    same(G.see(), "", "正走去車頭要打開保養視窗：馬上收起來")
+    G.job()
+    three(wait(G), "走到一半不弄了：3 秒後標")
+    G.walk("LocationF", 1, 2, 0)
+    G.run(300)
+    same(G.see(), "hood", "走去別的地方：照樣標")
+    G.mechanics(v)
+    G.run(300)
+    same(G.see(), "", "再打開保養視窗：馬上收起來")
+    v.part.EngineDoor.door.open = false
+    G.mechanics()
+    same(wait(G), nil, "關視窗時引擎蓋也蓋回去：不標")
+
+    local other
+    G, v = scene(open("EngineDoor"))
+    other = G.car({ x = 140 })
+    G.mechanics(other)
+    G.job(other)
+    G.run(300)
+    same(G.see(), "hood", "在弄的是別台車：這台照樣標")
+    G.jobs[0].queue = { {} }
+    G.mechanics()
+    G.run(300)
+    same(G.see(), "hood", "手上的動作和車無關：照樣標")
+    G, v = scene(function(w) open("EngineDoor")(w); open("DoorFrontRight")(w); open("TrunkDoor")(w) end)
+    G.mechanics(v)
+    G.run(300)
+    same(G.see(), "open rear", "只有引擎蓋收起來，車門和後車廂照標")
+
+    local p
+    G, v, p = scene(function(w) open("EngineDoor")(w); open("DoorFrontRight")(w) end)
+    G.mechanics(v)
+    G.run(300)
+    G.toggle(p)
+    G.walk("LocationF", 1, 2, 0) -- 藏著時手上的動作和車無關：不出錯
+    G.run(300)
+    G.job()
+    G.run(5000)
+    G.mechanics()
+    G.toggle(p)
+    G.run(300)
+    same(G.see(), "open", "藏著圖示修車，一關視窗就叫回來：開著的車門馬上標，引擎蓋還沒")
+    local late
+    for t = 350, 8000, 50 do
+        G.run(50)
+        if G.see() == "hood open" then late = t; break end
+    end
+    three(late, "藏著圖示修車，叫回來後引擎蓋照樣等 3 秒")
+
+    G = scene(open("EngineDoor"), { options = { sound = true } })
+    G.run(8000)
+    check(G.see() == "hood" and #G.halos == 0 and #G.sounds == 0, "引擎蓋開著：只有圖示，不飄字、不響聲")
+
+    G = boot({})
+    v = G.car({})
+    G.join(0)
+    G.join(1)
+    G.run(300)
+    open("EngineDoor")(v)
+    G.job(v, 1)
+    three(wait(G), "隊友在弄這台車：自己的畫面照樣 3 秒後標")
+    same(G.see(1), "", "隊友自己的畫面不標")
+
+    G, v, p = scene(open("EngineDoor"), { options = { mine = true } })
+    same(G.see(), "", "只提醒自己的車：別人的引擎蓋不標")
+    p.bag.items = { { key = v.key } }
+    G.run(300)
+    same(G.see(), "hood", "只提醒自己的車：自己的照標")
 end
 
 print("上下車與開車")
@@ -1167,6 +1290,7 @@ do
     local function messy(v)
         open("DoorFrontLeft")(v)
         open("TrunkDoor")(v)
+        open("EngineDoor")(v)
         v.part.WindowFrontRight.window.hp = 0
         v.part.DoorRearLeft.item = false
         v.part.WindowRearRight.window.open = true
@@ -1176,7 +1300,7 @@ do
     check(modal.text == "Sleep?" and modal.width == 250 and modal.height == 150, "都關好：視窗和原版一樣")
     modal = bed(messy)
     same(modal.text, table.concat({ "Sleep?", text("own", text("broken", "Window Front Right")), text("open", "Door Front Left"), text("missing", "Door Rear Left"), text("down", "Window Rear Right"),
-        text("lamp") }, "\n"), "自己旁邊的排最前面，再列其他車門、車窗、車燈；後車廂不列")
+        text("lamp") }, "\n"), "自己旁邊的排最前面，再列其他車門、車窗、車燈；後車廂和引擎蓋不列")
     for _, font in ipairs({ 19, 40 }) do
         modal = bed(messy, nil, font)
         local wide, lines = 0, 0
@@ -1187,6 +1311,8 @@ do
     end
     same(bed(messy, { sleep = false }).text, "Sleep?", "關掉睡前選項")
     same(bed(function(v) open("TrunkDoor")(v) end).text, "Sleep?", "只有後車廂開著：不寫")
+    modal = bed(function(v) open("EngineDoor")(v) end)
+    check(modal.text == "Sleep?" and modal.width == 250 and modal.height == 150, "只有引擎蓋開著：不寫，視窗和原版一樣")
     do
         local G, v, p = scene(nil, { car = { name = SMALL.name, loose = SMALL.loose, doors = { "DoorFrontLeft", "DoorFrontRight", "無", "無" } } })
         G.enter(p, v, 2) -- 坐後座，旁邊只有側窗、沒有門
@@ -1344,16 +1470,47 @@ do
     G.see()
     check(#G.draws == 1 and #G.polys == 2, "門剛打開、還在等：不佔窗的位置，窗的牌子自己有尖角")
 
+    for _, side in ipairs({ { -1, "被車身擋住" }, { 1, "看得到" } }) do -- 車頭朝北是被擋住那側，朝南是看得到那側
+        local function tip(id, hy) local g = scene(function(w) w.hy = hy; open(id)(w) end); g.see(); return math.floor(g.polys[1].tx), math.floor(g.polys[1].ty) end
+        local hx, hy = tip("EngineDoor", side[1])
+        local rx, ry = tip("TrunkDoor", -side[1])
+        check(hx == rx and hy == ry, "引擎蓋在" .. side[2] .. "的那側：尖角和後車廂蓋一樣高")
+    end
+    -- 引擎不在車頭的 MOD 車：車尾（金龜車）、左右兩側（軍用卡車）。尖角要指到腳本寫的那一側，和車燈共用時也是
+    for _, at in ipairs({ { "車尾", 0, -2.6, 0, -1 }, { "左側", 1.6, 0.4, 1, 0 }, { "右側", -1.6, 0.4, -1, 0 } }) do
+        for _, deg in ipairs({ 10, 100, 190, 280 }) do
+            local g = scene(function(w, p)
+                w.hx, w.hy = math.cos(math.rad(deg)), math.sin(math.rad(deg))
+                open("EngineDoor")(w)
+                w.lit(true)
+                p.bag.items = { { key = w.key } }
+            end, { car = { name = "Base.Engine" .. at[1], areas = { Engine = { at[2], at[3], 0.6, 0.6 } } } })
+            local w = g.cars[1]
+            g.see()
+            local tip, d = g.polys[1], g.draws[1]
+            -- 車左＝車頭轉 90 度；往那一側走，畫面上該往哪邊
+            local ex, ey = at[4] * w.hy + at[5] * w.hx, -at[4] * w.hx + at[5] * w.hy
+            local right = (ex - ey) * 64
+            check(#g.draws == 2 and #g.polys == 2 and d.icon == "hood" and (tip.tx - 480) * right > 0, "引擎在" .. at[1] .. "、車頭朝 " .. deg .. " 度：尖角指到那一側，車燈共用同一個尖角")
+        end
+    end
+    G = scene(function(w, p) open("EngineDoor")(w); w.lit(true); p.bag.items = { { key = w.key } } end)
+    G.see()
+    do
+        local a, b = G.draws[1], G.draws[2]
+        check(#G.draws == 2 and #G.polys == 2 and a.icon == "hood" and b.icon == "lamp" and math.abs(a.x - b.x) <= 1 and a.y - b.y >= a.h, "引擎蓋開著、車燈也亮著：車燈的牌疊在引擎蓋正上方，共用一個尖角")
+    end
+
     -- 車停得正時看不出來：斜停、車小、鏡頭拉遠，幾扇門在畫面上會擠在一起
-    local function covered(change, wide, label, car)
+    local function covered(change, wide, want, label, car)
         local g, w = scene(change, { car = car or { name = "Base.Slant" } })
-        local worst = { [1] = 0, [1.5] = 0, [2] = 0, [2.5] = 0 }
+        local worst, odd = { [1] = 0, [1.5] = 0, [2] = 0, [2.5] = 0 }, 0
         for deg = 0, 355, 5 do
             w.hx, w.hy = math.cos(math.rad(deg)), math.sin(math.rad(deg))
             for zoom, was in pairs(worst) do
                 g.zoom = zoom
                 g.run(150)
-                g.see()
+                if g.see() ~= want then odd = odd + 1 end
                 for i = 1, #g.draws do for j = i + 1, #g.draws do
                     local p, q = g.draws[i], g.draws[j]
                     was = math.max(was, math.max(0, p.w - math.abs(p.x - q.x)) * math.max(0, p.h - math.abs(p.y - q.y)) / (p.w * p.h))
@@ -1361,21 +1518,25 @@ do
                 worst[zoom] = was
             end
         end
+        same(odd, 0, label .. "：每個角度、每種遠近都是 " .. want)
         check(worst[1] == 0 and math.max(worst[1.5], worst[2], worst[2.5]) <= wide,
             label .. string.format("（最多被蓋住：鏡頭 1 倍 %.0f%%、1.5 倍 %.0f%%、2 倍 %.0f%%、2.5 倍 %.0f%%）", worst[1] * 100, worst[1.5] * 100, worst[2] * 100, worst[2.5] * 100))
     end
     covered(function(w)
-        for _, id in ipairs({ "DoorFrontLeft", "DoorRearLeft", "TrunkDoor" }) do open(id)(w) end
+        for _, id in ipairs({ "DoorFrontLeft", "DoorRearLeft", "TrunkDoor", "EngineDoor" }) do open(id)(w) end
         w.part.WindowFrontLeft.window.hp = 0
-    end, 0.25, "斜停，左側三處加後車廂")
-    covered(function(w)
-        for _, id in ipairs({ "DoorFrontLeft", "DoorFrontRight", "DoorRearLeft", "DoorRearRight", "TrunkDoor" }) do open(id)(w) end
+    end, 0.25, "broken hood open open rear", "斜停，左側三處加後車廂、引擎蓋")
+    local function lit(w, p) w.lit(true); p.bag.items = { { key = w.key } } end
+    covered(function(w, p)
+        for _, id in ipairs({ "DoorFrontLeft", "DoorFrontRight", "DoorRearLeft", "DoorRearRight", "TrunkDoor", "EngineDoor" }) do open(id)(w) end
         for _, id in ipairs({ "WindowFrontLeft", "WindowFrontRight", "WindowRearLeft", "WindowRearRight" }) do w.part[id].window.hp = 0 end
-    end, 0.5, "斜停，九處全都沒關好")
-    covered(function(w)
-        for _, id in ipairs({ "DoorFrontLeft", "DoorFrontRight", "TrunkDoor" }) do open(id)(w) end
+        lit(w, p)
+    end, 0.5, "broken broken broken broken hood lamp open open open open rear", "斜停，十一處全都沒關好（含引擎蓋、車燈）")
+    covered(function(w, p)
+        for _, id in ipairs({ "DoorFrontLeft", "DoorFrontRight", "TrunkDoor", "EngineDoor" }) do open(id)(w) end
         for _, id in ipairs({ "WindowFrontLeft", "WindowFrontRight", "WindowRearLeft", "WindowRearRight" }) do w.part[id].window.hp = 0 end
-    end, 0.5, "斜停，越野車的側窗也全破", OFFROAD)
+        lit(w, p)
+    end, 0.6, "broken broken broken broken hood lamp open open rear", "斜停，越野車的側窗也全破、引擎蓋開著、車燈亮著", OFFROAD) -- 2.5 倍要玩家自己到選項勾才有
     do -- 尖的位置要和「只有它一處沒關好」時相同
         local function glass(w) w.part.WindowRearLeft.window.hp = 0 end
         local g1, w1 = scene(glass, { car = OFFROAD })
@@ -1408,7 +1569,7 @@ end
 print("設定頁的排列")
 do
     local G = boot({})
-    same(table.concat(G.layout, " "), "【" .. text("part_remind") .. "】 doors windows mine lights sound sleep 【" .. text("part_look") .. "】 range size fade 【" .. text("part_hide") .. "】 reopen key", "三段小標題、十一項")
+    same(table.concat(G.layout, " "), "【" .. text("part_remind") .. "】 doors hood windows mine lights sound sleep 【" .. text("part_look") .. "】 range size fade 【" .. text("part_hide") .. "】 reopen key", "三段小標題、十二項")
     same(table.concat(G.limits, "、"), "range 3-12/1、size 70-150/10、fade 0-100/10", "滑桿能調的範圍和指南寫的一樣")
 end
 

@@ -14,6 +14,7 @@ local STYLE = {
     down = { icon = "down", color = YELLOW, round = true },
     broken = { icon = "broken", color = YELLOW, round = true },
     rear = { icon = "rear", color = YELLOW },
+    hood = { icon = "hood", color = YELLOW },
     lamp = { icon = "lamp", color = BLUE },
 }
 
@@ -56,7 +57,7 @@ function M.place(v, f)
     nx, ny = nx - mx, ny - my -- 朝車外的單位向量
     local m = { kind = f.kind, part = f.part:getId(), area = f.part:getArea(), x = mx, y = my, tx = mx, ty = my, dx = 0, dy = 1, far = nx + ny < 0 }
     local up, top = 0.45, 0.95 -- 門把、車頂在車高的幾成
-    if m.part == "TrunkDoor" then
+    if m.part == "TrunkDoor" or f.kind == "hood" then
         top = 0.65 -- 後車廂蓋與引擎蓋比車頂低
     elseif f.kind == "lamp" then
         up, top = 0.3, 0.55

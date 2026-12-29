@@ -71,12 +71,12 @@ Events.OnKeyPressed.Add(function(key)
     M.toggle(p)
 end)
 
--- 睡前要多寫的幾行：自己旁邊那扇排最前面並講後果，後車廂碰不到座位不列。都關好了回 nil
+-- 睡前要多寫的幾行：自己旁邊那扇排最前面並講後果，後車廂和引擎蓋碰不到座位不列。都關好了回 nil
 local WINDOW = { down = true, broken = true }
 local function describe(v, seat)
     local own, first, lines = v:getPassengerDoor(seat), 0, {}
     for _, f in ipairs(M.faults(v)) do
-        if f.kind ~= "rear" then
+        if f.kind ~= "rear" and f.kind ~= "hood" then
             local id = (WINDOW[f.kind] and f.part:getChildWindow() or f.part):getId()
             local text = M.text(f.kind, getTextOrNull("IGUI_VehiclePart" .. id) or id)
             if f.part == own then

@@ -27,19 +27,21 @@ https://steamcommunity.com/sharedfiles/filedetails/?id=3864381094
 [tr][td]Yellow circle, window with a down arrow[/td][td]A window is rolled down[/td][/tr]
 [tr][td]Yellow circle, cracked window[/td][td]A window has no glass (smashed or removed)[/td][/tr]
 [tr][td]Yellow square with a door[/td][td]The trunk or a cargo door is open[/td][/tr]
+[tr][td]Yellow square with a car front, hood up[/td][td]The hood is open[/td][/tr]
 [tr][td]Blue square with a headlight[/td][td]The lights were left on[/td][/tr]
 [/table]
 [h3]Where to look[/h3]
 [list]
 [*] [b]The tip[/b]: points at the door or window that is open.
 [*] [b]An icon on the roof[/b]: that door is on the side hidden behind the car; the tip points that way.
-[*] [b]Two icons joined together[/b]: two things are open in the same spot, for example a door that is open and its smashed window.
+[*] [b]Two icons joined together[/b]: two things in the same spot, for example an open door and its smashed window, or an open hood and the lights left on.
 [/list]
 [h3]When icons show[/h3]
 [list]
 [*] [b]Distance[/b]: within 6 tiles of that door, fading out over the last tile. You can change the distance in the settings.
 [*] [b]Fading[/b]: icons fade after 5 seconds. Walk away for 2 seconds or more and they are clear again when you come back. How far they fade, or whether they disappear, is up to you in the settings.
 [*] [b]Doors that were just opened[/b]: by you getting in or out, or by a teammate, have to stay open for 3 seconds to count as forgotten. A door that has been open for a while shows as soon as you walk up.
+[*] [b]The hood[/b]: no icon while you are busy with that car yourself, for example with its "Vehicle Mechanics" window open, while installing, removing or repairing something, or while getting in or out. It is marked if still open 3 seconds after you finish.
 [*] [b]Driving[/b]: all icons are put away while your car moves and come back 2 seconds after it stops.
 [*] [b]Never shown[/b]: through walls, on other floors, on cars that are moving, or while you sleep.
 [/list]
@@ -47,7 +49,7 @@ https://steamcommunity.com/sharedfiles/filedetails/?id=3864381094
 {{img:lamp-en.gif}}
 [i]Out of the car with the engine off and the lights on: a line over your head and an icon on the front of the car.[/i]
 [list]
-[*] [b]Said once each time you get out[/b]: the line appears once; the blue icon on the car shows whenever you are within 6 tiles, until the lights are off.
+[*] [b]Said once each time you get out[/b]: the line appears once; the blue icon stays on the car until the lights are off, and shows and fades by distance and time like the other icons.
 [*] [b]Which cars[/b]: cars you have sat in since you joined the game, or cars whose key is on you, in your bag or on your key ring.
 [*] [b]Not reported[/b]: while the engine runs, while a car alarm flashes the lights, or while someone is still in the driver's seat. The blue icon is put away too.
 [*] [b]Sound[/b]: you can add one in the settings. It is off by default.
@@ -55,11 +57,11 @@ https://steamcommunity.com/sharedfiles/filedetails/?id=3864381094
 [/list]
 === 🧰 Before You Sleep in a Car
 {{img:sleep-en.jpg}}
-[i]Press V and pick "Sleep": the window that asks if you are sure also lists what is still open.[/i]
+[i]Press V and pick "Sleep": the window that asks if you are sure also lists doors, windows and lights you forgot.[/i]
 [list]
 [*] [b]The door next to you[/b]: comes first and says that zombies can bite you. Which door that is depends on your seat.
 [*] [b]Other doors, windows and lights[/b]: one line each.
-[*] [b]The trunk[/b]: not listed. Zombies cannot reach a seat from there.
+[*] [b]The trunk and the hood[/b]: not listed. Zombies cannot reach a seat from there.
 [/list]
 === 🧰 Hiding the Icons
 {{img:menu-en.gif}}
@@ -83,8 +85,9 @@ https://steamcommunity.com/sharedfiles/filedetails/?id=3864381094
 [table]
 [tr][th]Option[/th][th]Default[/th][th]Notes[/th][/tr]
 [tr][td]Doors left open: show icons[/td][td]On[/td][td]Doors next to seats, the trunk and cargo doors[/td][/tr]
+[tr][td]Hood left open: show an icon[/td][td]On[/td][td]Not shown while you have "Vehicle Mechanics" open or are working on the car yourself[/td][/tr]
 [tr][td]Windows down or without glass: show icons[/td][td]On[/td][td]Windows in doors, and rear side windows on cars that have no rear doors[/td][/tr]
-[tr][td]Doors and windows: only my cars[/td][td]Off[/td][td]When on, only marks cars you have been in since you entered the game, or whose key you carry[/td][/tr]
+[tr][td]Show icons only on my cars[/td][td]Off[/td][td]When on, only marks cars you have been in since you entered the game, or whose key you carry. The lights always work this way[/td][/tr]
 [tr][td]Lights left on: remind me[/td][td]On[/td][td]The line when you get out and the icon on the car[/td][/tr]
 [tr][td]Lights left on: play a sound too[/td][td]Off[/td][td]Plays together with the line[/td][/tr]
 [tr][td]Before sleeping in a car: list what is still open[/td][td]On[/td][td]The window that asks if you want to sleep[/td][/tr]
@@ -96,10 +99,12 @@ https://steamcommunity.com/sharedfiles/filedetails/?id=3864381094
 [/table]
 === ⚠️ Known Limits
 [list]
-[*] [b]It only reminds you[/b]: you close doors and windows and switch off lights yourself.
+[*] [b]It only reminds you[/b]: you close doors, windows and the hood and switch off lights yourself. If the hood shuts when you close "Vehicle Mechanics" at the front of the car, that is the game's own doing.
 [*] [b]Lights after rejoining[/b]: the mod forgets which cars you have sat in. Sit in the car again or carry its key; the same goes for hotwired cars and cars with the key left inside.
 [*] [b]A teammate using a door right as you walk up[/b]: its icon may flash for a moment.
-[*] [b]The hood, windshield and rear window[/b]: are not checked. Windows of wrecked or burnt-out cars are not marked either.
+[*] [b]A teammate working on a car[/b]: its open hood is still marked on your screen. The mod cannot tell whether they are working or forgot it.
+[*] [b]The windshield and rear window[/b]: are not checked.
+[*] [b]Hoods that are not marked[/b]: a hood that has been taken off, and the hood of a smashed or burnt-out wreck. Windows of such wrecks are not marked either.
 [/list]
 === ❓ FAQ
 [h3]The icons are in my way. What can I do?[/h3]
@@ -110,13 +115,14 @@ https://steamcommunity.com/sharedfiles/filedetails/?id=3864381094
 [h3]My friend left the lights on. Why was I not told?[/h3]
 [list]
 [*] The light reminder is only for cars you have sat in or have the key to.
-[*] Doors and windows are shown on every parked car, unless you turn on "Doors and windows: only my cars" in the settings.
+[*] Doors, windows and hoods are shown on every parked car, unless you turn on "Show icons only on my cars" in the settings.
 [/list]
 [h3]A door is open but there is no icon. Why?[/h3]
 [list]
 [*] A door that was just opened has to stay open for 3 seconds, because doors also open for a moment whenever someone gets in or out.
+[*] The hood is not marked while you have "Vehicle Mechanics" open or are working on the car yourself, only if it is still open 3 seconds after you finish.
 [*] Check whether icons are hidden: right-click a car → "Car Door & Light Check"; if you see "Show door and light icons" there, they are.
-[*] Check the settings: this kind may be turned off, or "Doors and windows: only my cars" turned on.
+[*] Check the settings: this kind may be turned off, or "Show icons only on my cars" turned on.
 [/list]
 [h3]My settings went back to default. What now?[/h3]
 [list]

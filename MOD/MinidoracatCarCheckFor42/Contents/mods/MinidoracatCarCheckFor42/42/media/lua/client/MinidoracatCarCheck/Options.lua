@@ -16,6 +16,7 @@ end
 
 page:addTitle(PRE .. "part_remind")
 tick("doors", true)
+tick("hood", true)
 tick("windows", true)
 tick("mine", false)
 tick("lights", true)
