@@ -1,7 +1,7 @@
 [b]下車後一眼看出哪扇車門、車窗沒關，車燈忘了關也會提醒。[/b]
 
 [img]https://images.steamusercontent.com/ugc/17660512609470150201/278D67669B870418C4E5C81D8BEE19F444F242E7/[/img]
-[i]沒關好的門窗浮出小圖示，關上就消失。[/i]
+[i]沒關好的門窗浮出小圖示，關上就消失。[/i] ▶ [url=https://youtu.be/zraxysvCsU4]看宣傳片[/url]
 
 必裝：不需要其他 MOD｜單人、多人都能用｜中途加入、移除都可以
 

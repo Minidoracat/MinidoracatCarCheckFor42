@@ -1,7 +1,7 @@
 [b]See at a glance which car door or window you left open, and get a reminder when you leave the lights on.[/b]
 
 [img]https://images.steamusercontent.com/ugc/17660512609470150201/278D67669B870418C4E5C81D8BEE19F444F242E7/[/img]
-[i]Icons pop up on every door and window left open, and go away when you close it.[/i]
+[i]Icons pop up on every door and window left open, and go away when you close it.[/i] ▶ [url=https://youtu.be/WQFCdrC_dqg]Watch the trailer[/url] | [url=https://youtu.be/bGqcx9yOHAY]한국어[/url] | [url=https://youtu.be/IKY82IIUEJ8]Español[/url]
 
 Required: no other mods | Single player and multiplayer | Can be added or removed mid-save
 
